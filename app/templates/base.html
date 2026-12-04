@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if session.get("user_id") and session.get("csrf_token") %}
+    <meta name="csrf-token" content="{{ session['csrf_token'] }}">
+    {% endif %}
+    <title>{% block title %}课题组共享器材预约{% endblock %}</title>
+    <style>
+        body { margin: 0; color: #172930; background: #f3f7f8; font-family: system-ui, sans-serif; }
+        main { max-width: 35rem; margin: 3rem auto; padding: 1.5rem; background: white; }
+        h1 { margin-top: 0; }
+        label, input { display: block; }
+        input { box-sizing: border-box; width: 100%; padding: .55rem; margin: .35rem 0 1rem; }
+        button { padding: .6rem 1rem; color: white; background: #15556b; border: 0; border-radius: .25rem; }
+        [role="alert"] { color: #972b24; }
+    </style>
+</head>
+<body>
+    <main>
+        {% block content %}{% endblock %}
+        {% if g.current_user %}
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+            <button type="submit">退出登录</button>
+        </form>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -4,9 +4,11 @@ import os
 from pathlib import Path
 
 from flask import Flask, jsonify
+from flask.sessions import SecureCookieSessionInterface
 
 import booking
 
+from .auth import bp as auth_bp
 from .bootstrap import init_db_command
 
 
@@ -25,8 +27,11 @@ def create_app(config=None):
         raise RuntimeError("请设置 BOOKING_SECRET_KEY 后启动应用。")
 
     app.config["DATABASE"] = str(Path(app.config["DATABASE"]).expanduser().resolve())
+    app.session_interface = SecureCookieSessionInterface()
+    app.session_interface.salt = f"booking-session:{app.config['DATABASE']}"
 
     booking.init_app(app)
+    app.register_blueprint(auth_bp)
     app.cli.add_command(init_db_command)
 
     @app.get("/")

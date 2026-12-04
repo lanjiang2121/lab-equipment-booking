@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}登录 · 课题组共享器材预约{% endblock %}
+{% block content %}
+<h1>登录</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label for="username">用户名</label>
+    <input id="username" name="username" autocomplete="username" required>
+    <label for="password">密码</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required>
+    <button type="submit">登录</button>
+</form>
+{% endblock %}
