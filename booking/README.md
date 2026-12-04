@@ -7,7 +7,7 @@
 在仓库根目录运行。需要 CPython 3.12 或更高版本、SQLite 3.38 或更高版本。本次运行环境为 CPython 3.12.3、Flask 3.1.3、SQLite 3.45.1。
 
 ```powershell
-python -m pip install Flask==3.1.3
+python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 

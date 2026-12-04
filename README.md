@@ -21,4 +21,18 @@
 npx.cmd --yes bmad-method@6.12.4 install --yes --modules bmm --tools codex --communication-language 'Chinese (Simplified)' --document-output-language 'Chinese (Simplified)'
 ```
 
-在 Codex 中打开此仓库目录，运行 `$bmad-help`。BMad 规划与实施产物写入 `_bmad-output/`，按实际进度随对应 PR 提交。应用启动和测试步骤将在首个可运行版本完成后补充。
+在 Codex 中打开此仓库目录，运行 `$bmad-help`。BMad 规划与实施产物写入 `_bmad-output/`，按实际进度随对应 PR 提交。B 模块可按下方命令单独验收，整站入口由 C 在集成后补充。
+
+## B 模块 · 预约、取消与架构
+
+使用 Python 3.12 或以上版本，在仓库根目录执行以下命令。测试用临时数据库，会在测试中创建会话和样例数据。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+- [B 模块接入与测试](booking/README.md)列出学生接口、共享查询和 C 可复用的状态服务。
+- [架构决策与联调](<_bmad-output/planning-artifacts/architecture/booking/architecture.md>)收录七条决策的备选、取舍及验收依据。[接口约定](<_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md>)给出四方字段、错误码及并发结果。
+- [项目规约](_bmad-output/project-context.md)列出可检查的实现规则。时间、驳回、历史展示和开放时段重叠政策的最终口径由小组确认。

@@ -70,6 +70,7 @@ C 提供 `GET /login`、表单 `POST /login` 与表单 `POST /logout`。登录�
 | `401` | `UNAUTHENTICATED` | 登录失效或缺失，提示重新登录。 |
 | `403` | `FORBIDDEN` / `CSRF_INVALID` | 角色不匹配、预约非本人或令牌校验失败。角色拒绝发生在资源读取之前。 |
 | `404` | `NOT_FOUND` | 通过入口校验后，目标资源不存在。 |
+| `413` | `PAYLOAD_TOO_LARGE` | 请求超过宿主配置的正文大小限制。 |
 | `415` | `UNSUPPORTED_MEDIA_TYPE` | JSON 写请求未使用约定的媒体类型。 |
 | `422` | `VALIDATION_ERROR` | 请求体、字段、ID 或时间格式、时间范围不符合接口约定。 |
 | `409` | `SLOT_CLOSED` / `SLOT_NOT_BOOKABLE` / `SLOT_OCCUPIED` | B 提交时分别发现关闭、时间不可约或已有有效占用。A 提示具体原因并重新查询。 |
@@ -81,7 +82,7 @@ C 提供 `GET /login`、表单 `POST /login` 与表单 `POST /logout`。登录�
 
 ## 并发设计与验收
 
-B 和 C 的写操作在同一个数据库文件、不同的请求连接上争用 SQLite 写锁。C 提供连接和事务入口，每个领域写命令只进入一次。C 的审批和取消路由直接调用 B 的写命令，由 B 的命令进入事务。连接用 `autocommit=True`、`timeout=3.0`，开启外键。写事务的第一条业务 SQL 是 `BEGIN IMMEDIATE`。之后读取目标行和有效占用。第二个写者取得锁后重读第一个已提交的结果。提交与回滚使用 SQL 语句。检测到忙超时且仍处于事务时先回滚。只有明确识别为预约插入时违反下列唯一约束的失败才映射成 `409 SLOT_OCCUPIED`。 [SQLite 事务](https://www.sqlite.org/lang_transaction.html) · [Python sqlite3](https://docs.python.org/3.14/library/sqlite3.html#transaction-control)
+B 和 C 的写操作在同一个数据库文件、不同的请求连接上争用 SQLite 写锁。B 交付 booking.db 中的请求连接与事务适配，C 负责配置、建库及宿主接入。每个领域写命令只进入一次。C 的审批和取消路由直接调用 B 的写命令，由 B 的命令进入事务。连接用 `autocommit=True`、`timeout=3.0`，开启外键。写事务的第一条业务 SQL 是 `BEGIN IMMEDIATE`。之后读取目标行和有效占用。第二个写者取得锁后重读第一个已提交的结果。提交与回滚使用 SQL 语句。检测到忙超时且仍处于事务时先回滚。只有明确识别为预约插入时违反下列唯一约束的失败才映射成 `409 SLOT_OCCUPIED`。 [SQLite 事务](https://www.sqlite.org/lang_transaction.html) · [Python sqlite3](https://docs.python.org/3.14/library/sqlite3.html#transaction-control)
 
 ```sql
 CREATE UNIQUE INDEX ux_bookings_active_slot
@@ -97,7 +98,7 @@ WHERE status IN ('PENDING', 'APPROVED');
 | 管理员审批和拥有者取消并发 | 一方成功，另一方 `409 BOOKING_STATE_CONFLICT` | 审批先完成仍占用。取消先完成则释放 |
 | 甲取消后乙重约，甲重放旧取消并再次尝试预约 | 旧请求 `409 BOOKING_STATE_CONFLICT`，甲重试预约 `409 SLOT_OCCUPIED` | 旧行仍 `CANCELLED`，新行仍 `PENDING` |
 | 两个学生同一时间分别预约不同器材 | 两笔均 `201 PENDING` | 两个时段各有一笔有效预约 |
-| 学生直访管理员安排或管理员取消已通过预约 | 两个请求均 `403 FORBIDDEN`，响应体无预约资料 | 原预约保持 `APPROVED`，继续占用 |
+| 同一学生会话访问管理员安排，或调用管理员取消入口处理已通过预约 | 两个请求均 `403 FORBIDDEN`，响应体无预约资料 | 原预约保持 `APPROVED`，继续占用 |
 
 D 用两个独立已登录会话发送请求，同一测试信号触发两个请求。测试时固定时钟在开始前，另测管理员取消的开始前、进行中和结束后。指定顺序时在测试中等预定请求取得写锁，再放行另一请求。记录双方 HTTP 状态、业务码、数据库终态，以及 A 可约列表、C 管理安排、D 本人预约的刷新结果。另验本人取消待审批预约、本人取消已通过预约被拒、取消他人预约被拒、学生直访 C 的登记、开放、关闭、审批及管理查询和取消接口，以及关闭已被 `PENDING` 或 `APPROVED` 占用的时段。旧请求重放和权限检查来自 PR #3 的评审意见。 [PR #3 评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3)
 

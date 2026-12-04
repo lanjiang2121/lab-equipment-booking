@@ -47,7 +47,7 @@ flowchart LR
 
 - **Binds** FR-02、FR-04、FR-05、FR-08–FR-12。
 - **Prevents** 不同连接基于同一个旧状态分别成功写入。
-- **Rule** C 维护事务入口，B 和 C 的领域写命令各进入一次。命令在 SQL `BEGIN IMMEDIATE` 后读取当前状态、采样服务端时间、校验并写入，成功以 SQL `COMMIT` 为准。业务拒绝或异常时回滚仍开启的事务。共享判定复用命令的连接，提交由事务入口执行。登录身份和请求格式可先校验。 [SQLite 事务](https://www.sqlite.org/lang_transaction.html) · [Python sqlite3](https://docs.python.org/3.14/library/sqlite3.html#transaction-control)
+- **Rule** B 提供共用事务适配器 `booking.db.write_transaction`。C 负责宿主数据库配置、初始化和各管理入口的接入；每个 B、C 领域写命令进入事务一次。命令在 SQL `BEGIN IMMEDIATE` 后读取当前状态、采样服务端时间、校验并写入，成功以 SQL `COMMIT` 为准。业务拒绝或异常时回滚仍开启的事务。共享判定复用命令的连接，提交由事务入口执行。登录身份和请求格式可先校验。 [SQLite 事务](https://www.sqlite.org/lang_transaction.html) · [Python sqlite3](https://docs.python.org/3.14/library/sqlite3.html#transaction-control)
 
 ### AD-4 有效预约唯一，取消以预约 ID 为目标
 
