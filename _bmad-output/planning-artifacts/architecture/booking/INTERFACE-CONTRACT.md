@@ -1,6 +1,6 @@
 # 四模块接口与联调约定
 
-2026 年 12 月 4 日小组评审稿。基线为 GitHub `main` 的已合并简报 `72daf54`。PR #3 的 FR、AC 和评审补充用例供对照。先确认小组待决项。 [架构与决策](ARCHITECTURE-SPINE.md) · [PR #3 评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3#pullrequestreview-6184932984)
+以 `main` 已合并的定稿 PRD（`c81633e`）为基线。 [定稿 PRD](../../prds/prd-BMAD-2026-12-03/prd.md) · [架构与决策](ARCHITECTURE-SPINE.md)
 
 ## 数据与状态
 
@@ -11,25 +11,26 @@
 | 预约 `bookings` | `id`、`slot_id`、`student_id`、`status`、`created_at`、`updated_at`、`updated_by_user_id` | 学生和最后操作者关联 `users.id`，器材由 `slot_id → equipment_id` 查得。创建时最后操作者为当前学生，审批或取消时更新为实际操作者。 |
 | 账号 `users` | `id`、`username`、`password_hash`、`role` | 用户名唯一。角色为 `STUDENT` 或 `ADMIN`。密码哈希仅供认证使用。 |
 
-ID 为正整数。字段名用 `snake_case`。主键、必填外键和状态设数据库约束。时间由服务端统一处理，数据库保存 UTC 整数秒，API 接受带时区、秒精度的 RFC 3339 时间（`Z` 或明确偏移），返回 UTC `Z`。显示时区由 Q-02 决定。每个判定用一次服务端时间，写操作在取得写锁后取时间，同一次查询也使用同一个时间点。
+ID 为正整数。字段名用 `snake_case`。主键、必填外键和状态设数据库约束。时间由服务端统一处理，数据库保存 UTC 整数秒，API 接受带时区、秒精度的 RFC 3339 时间（`Z` 或明确偏移），返回 UTC `Z`。建议页面按 Asia/Shanghai 展示。每个判定用一次服务端时间，写操作在取得写锁后取时间，同一次查询也使用同一个时间点。
 
 | 谁发起 | 变化 | 生效条件 |
 | --- | --- | --- |
-| C 开放时段 | 创建 `OPEN` | 管理员操作，器材存在且时间范围有效。评审稿建议同一器材同一起止只允许一条开放记录。Q-05 确认重复、部分重叠和关闭后重开的规则。 |
+| C 开放时段 | 创建 `OPEN` | 管理员操作，器材存在且时间范围有效。同一器材的时段有交集时拒绝新记录，相邻时段允许首尾相接。C 在开放事务内复查 `existing.starts_at < new.ends_at AND new.starts_at < existing.ends_at`。 |
 | C 关闭时段 | `OPEN → CLOSED` | 管理员操作，时段无有效预约。关闭后保留原时段 ID。 |
 | B 学生预约 | 创建 `PENDING` | 学生操作。时段已开放、满足时间规则且无有效占用，提交后立即占用。 |
-| C 审批通过 | `PENDING → APPROVED` | 管理员操作，预约仍待审批，继续占用。审批截止点见 Q-02。 |
+| C 审批通过 | `PENDING → APPROVED` | 管理员操作，预约仍待审批，继续占用。联调以时段开始时刻为通过审批的截止点。 |
+| C 驳回 | `PENDING → REJECTED` | 仅管理员可驳回仍为待审批的预约，提交事务后立即释放占用。 |
 | B 学生取消 | `PENDING → CANCELLED` | 预约属于当前学生。释放占用。 |
-| C 管理员取消 | `PENDING` 或 `APPROVED → CANCELLED` | 管理员操作，系统当前时间在该预约时段之外，释放占用。起止瞬间见 Q-02。 |
+| C 管理员取消 | `PENDING` 或 `APPROVED → CANCELLED` | 管理员操作，系统当前时间在该预约时段之外，释放占用。使用中区间为 `[starts_at, ends_at)`。 |
 
-有效占用为 `PENDING` 或 `APPROVED`。取消后保留预约行，新的预约取得新 ID。`CANCELLED` 及可能新增的 `REJECTED` 历史展示见 Q-04。A、B 共享可约判定，C 与它们共享有效占用判定。`is_bookable` 为即时查询结果，数据库保存前表中的状态字段。
+有效占用为 `PENDING` 或 `APPROVED`。取消后保留预约行，新的预约取得新 ID。`CANCELLED` 与 `REJECTED` 均保留，并在「我的预约」分别展示。到达结束时间时，展示层另外标记「已结束」，原预约状态不变。A、B 共享可约判定，C 与它们共享有效占用判定。`is_bookable` 为即时查询结果，数据库保存前表中的状态字段。
 
 ## 读写与所有权
 
 | 模块 | 读 | 写及调用 |
 | --- | --- | --- |
 | A 器材查询 | 器材、时段及有效占用查询结果 | 领域数据只读。浏览器将所选时段的 `id` 作为 `slot_id` 传给 B。 |
-| B 预约与取消 | 当前学生、目标时段、有效占用、预约状态与归属 | 负责预约状态服务和 B 的路由。提交时创建 `PENDING`，学生取消更新本人预约。为 C 提供审批与管理员取消服务，与 C 共用写事务入口。 |
+| B 预约与取消 | 当前学生、目标时段、有效占用、预约状态与归属 | 负责预约状态服务和 B 的路由。提交时创建 `PENDING`，学生取消更新本人预约。为 C 提供审批、驳回与管理员取消服务，与 C 共用写事务入口。 |
 | C 管理员端 | 器材、时段、管理员可见的全量预约数据 | 负责器材登记、时段开放和关闭、登录退出、数据库初始化。管理员审批或取消时由路由调用 B 的共享预约服务，时段关闭使用同一事务入口。 |
 | D 我的预约与验收 | 当前学生的预约及关联器材和时段 | 页面调用 B 的取消接口。D 负责真实请求验收、不同会话和数据库终态核对。 |
 
@@ -51,8 +52,9 @@ JSON 接口的成功体为 `{"data": {...}}`，列表为 `{"data":{"items":[]}}`
 | C · 管理员 | `POST /api/admin/slots/<slot_id>/close` | `{}` | `id,status`，状态为 `CLOSED` |
 | C · 管理员 | `GET /api/admin/bookings` | 可选查询参数 `equipment_id,status` | `items`，每项为 `id,student_id,slot_id,equipment_id,equipment_name,starts_at,ends_at,status` |
 | C · 管理员 | `POST /api/admin/bookings/<booking_id>/approve` | `{}` | `id,slot_id,status`，状态为 `APPROVED` |
+| C · 管理员 | `POST /api/admin/bookings/<booking_id>/reject` | `{}` | `id,slot_id,status`，状态为 `REJECTED` |
 | C · 管理员 | `POST /api/admin/bookings/<booking_id>/cancel` | `{}` | `id,slot_id,status`，状态为 `CANCELLED` |
-| D · 学生 | `GET /api/me/bookings` | 无 | `items`，每项为 `id,slot_id,equipment_id,equipment_name,starts_at,ends_at,status` |
+| D · 学生 | `GET /api/me/bookings` | 无 | `items`，每项为 `id,slot_id,equipment_id,equipment_name,starts_at,ends_at,status,is_ended`，`is_ended = now >= ends_at` |
 
 列表均可为空。A 的器材列表按 `id` 升序，时段按 `starts_at,id` 升序。对同一已登记器材，无可约结果返回 `200` 和空数组，器材不存在返回 `404`。可约时段列表中的 `status` 为 `OPEN`、`is_bookable` 为 `true`，两字段与 C 的来稿兼容。以 UTC+08:00 为例，`14:00–15:00` 对应接口的 `06:00:00Z–07:00:00Z`。
 
@@ -75,7 +77,7 @@ C 提供 `GET /login`、表单 `POST /login` 与表单 `POST /logout`。登录�
 | `422` | `VALIDATION_ERROR` | 请求体、字段、ID 或时间格式、时间范围不符合接口约定。 |
 | `409` | `SLOT_CLOSED` / `SLOT_NOT_BOOKABLE` / `SLOT_OCCUPIED` | B 提交时分别发现关闭、时间不可约或已有有效占用。A 提示具体原因并重新查询。 |
 | `409` | `SLOT_ALREADY_CLOSED` / `SLOT_HAS_ACTIVE_BOOKING` | C 关闭时发现已关闭或仍有有效占用，刷新安排。 |
-| `409` | `SLOT_OVERLAP` | 相同器材已开放同一起止的时段。Q-05 若禁止部分重叠，此码也用于相交区间。 |
+| `409` | `SLOT_OVERLAP` | 同一器材的时段起止完全相同或存在区间交集。 |
 | `409` | `BOOKING_STATE_CONFLICT` / `BOOKING_IN_PROGRESS` / `BOOKING_TIME_CONFLICT` | 审批或取消状态不符、管理员取消时正处于预约时段，或超过已确定的审批截止点。 |
 | `503` | `DB_BUSY` | 写事务启动、执行或提交时在等待上限内仍遇 SQLite 锁竞争。若事务仍开启则回滚，提示刷新后重试。 |
 | `500` | `INTERNAL_ERROR` | 未预期的数据库或服务异常，详情仅记录到服务端。 |
@@ -96,6 +98,7 @@ WHERE status IN ('PENDING', 'APPROVED');
 | 管理员关闭与学生预约并发，关闭先完成（AC-12.3） | 管理员 `200 CLOSED`，学生 `409 SLOT_CLOSED` | 时段 `CLOSED`，无有效预约 |
 | 同一场竞争，预约先完成（AC-12.3） | 学生 `201 PENDING`，管理员 `409 SLOT_HAS_ACTIVE_BOOKING` | 时段 `OPEN`，一笔有效 `PENDING` |
 | 管理员审批和拥有者取消并发 | 一方成功，另一方 `409 BOOKING_STATE_CONFLICT` | 审批先完成仍占用。取消先完成则释放 |
+| 管理员驳回待审批预约 | 管理员 `200 REJECTED`，下一位学生可预约仍开放的未来时段 | 原记录保留，新的待审批记录使用新 ID |
 | 甲取消后乙重约，甲重放旧取消并再次尝试预约 | 旧请求 `409 BOOKING_STATE_CONFLICT`，甲重试预约 `409 SLOT_OCCUPIED` | 旧行仍 `CANCELLED`，新行仍 `PENDING` |
 | 两个学生同一时间分别预约不同器材 | 两笔均 `201 PENDING` | 两个时段各有一笔有效预约 |
 | 同一学生会话访问管理员安排，或调用管理员取消入口处理已通过预约 | 两个请求均 `403 FORBIDDEN`，响应体无预约资料 | 原预约保持 `APPROVED`，继续占用 |
@@ -110,9 +113,7 @@ D 用两个独立已登录会话发送请求，同一测试信号触发两个请
 
 | 问题 | 评审建议 | 受影响的交接 |
 | --- | --- | --- |
-| Q-02 时间与过期 | 建议业务时区为 `Asia/Shanghai`，进行中按 `[开始, 结束)`，仅开始前可提交，开始后从 A 的可约列表移除。小组决定审批截止点和结束后的状态。若采用自动结束状态，需明确生效方式及 AC-10.3 中时段已结束但预约仍有效的情况。 | A、B 共用时间判断，C 按同一边界审批或取消，D 增加起止瞬间与已结束用例。若使用 Python 的 `zoneinfo` 显示 IANA 时区，Windows 环境补上 `tzdata` 并验 UTC 转换。 |
-| Q-04 驳回与取消历史 | 建议先保留取消行。小组决定取消记录是否展示、首版是否支持驳回。若支持，建议仅待审批可驳回，转为 `REJECTED` 并立即释放占用。 | B、C 更新状态服务及响应，D 更新历史查询，A 复用有效占用判定。 |
-| Q-05 同器材的重叠时段 | 建议首尾相邻可以开放，开放区间有交集则拒绝，其中也包括起止完全相同。若允许部分重叠，先明确一个器材是否能在交叠时刻被多笔预约，以及谁负责跨时段判断。关闭后是否允许用相同起止新建时段，也由小组确认。 | C 在开放写事务校验重叠。若需跨时段排他，B 在同一写事务加入判断，A 共用查询口径，D 增加跨时段用例。 |
+| 预约和通过审批截止、显示时区 | 联调采用开始时刻截止预约和通过审批，推荐页面以 Asia/Shanghai 展示。 | A/B 共用时间判定，C/D 用统一时区展示。使用 IANA 时区时，Windows 环境补充 tzdata。 |
 | Q-06 真实场景 | A 核实真实器材、现有预约方式、确认人和主要痛点。 | 决定首版展示字段和演示场景。 |
 | Q-07 课程要求 | 组长核对学校账号、真实数据、线上部署和 12 月 12 日的具体提交时刻。 | 影响 C 的初始化、部署和交付排期。 |
 
@@ -120,4 +121,4 @@ D 用两个独立已登录会话发送请求，同一测试信号触发两个请
 
 > 我负责 A 的器材查询。建议沿用 C 草稿的 `GET /api/equipment` 和 `GET /api/equipment/<equipment_id>/slots`。器材列表展示已登记器材，详情只列当前可约时段。提交时把该时段的 `id` 作为 `slot_id` 交给 B。请 B 一起确认共用可约判断，以及返回关闭、占用或时间冲突后由 A 重查列表。
 >
-> 请 C 提供联调用的器材、账号和时段，并确认登记或开放后 A 能查到同一个器材和时段 ID。请 D 一起验收开放后出现、提交待审批后消失、有效预约取消且仍可约时重新出现、关闭后消失，并对照「我的预约」和管理员安排。时区、时间边界和过期展示、同器材时段重叠，请组内按 Q-02 和 Q-05 确认。B 主责汇总共享架构，这段是 A 的接口和联调反馈。
+> 请 C 提供联调用的器材、账号和时段，并确认登记或开放后 A 能查到同一个器材和时段 ID。请 D 一起验收开放后出现、提交待审批后消失、有效预约取消且仍可约时重新出现、关闭后消失，并对照「我的预约」和管理员安排。时区与开始时刻截止按本轮联调规则核对，重叠和历史行为按定稿 PRD 验收。B 主责汇总共享架构，这段是 A 的接口和联调反馈。

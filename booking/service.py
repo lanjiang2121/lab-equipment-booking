@@ -116,5 +116,9 @@ def approve_booking(db, actor_id, booking_id):
     return _transition(db, actor_id, booking_id, "ADMIN", "APPROVED")
 
 
+def reject_booking(db, actor_id, booking_id):
+    return _transition(db, actor_id, booking_id, "ADMIN", "REJECTED")
+
+
 def cancel_admin_booking(db, actor_id, booking_id):
     return _transition(db, actor_id, booking_id, "ADMIN", "CANCELLED")

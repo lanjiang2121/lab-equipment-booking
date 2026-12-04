@@ -16,7 +16,7 @@ from booking.errors import BookingError
 from booking.http import json_write, path_id
 from booking.service import (
     approve_booking, cancel_admin_booking, has_active_booking, require_role,
-    slot_unavailable_reason,
+    reject_booking, slot_unavailable_reason,
 )
 
 
@@ -40,7 +40,7 @@ class BookingTests(unittest.TestCase):
             db.executescript("""
                 INSERT INTO users VALUES
                     (1,'甲','fixture','STUDENT'),(2,'乙','fixture','STUDENT'),
-                    (3,'管理员','fixture','ADMIN');
+                    (3,'管理员','fixture','ADMIN'),(4,'丙','fixture','STUDENT');
                 INSERT INTO equipment VALUES (1,'相机','',0),(2,'光谱仪','',0);
                 INSERT INTO slots VALUES
                     (21,1,200,300,'OPEN',0),(22,2,200,300,'OPEN',0);
@@ -57,6 +57,13 @@ class BookingTests(unittest.TestCase):
         @json_write("ADMIN")
         def approve(db, actor, payload, booking_id):
             return approve_booking(db, actor, path_id(booking_id))
+
+        @self.app.post("/api/admin/bookings/<booking_id>/reject")
+        @json_write("ADMIN")
+        def reject(db, actor, payload, booking_id):
+            if payload:
+                raise BookingError("VALIDATION_ERROR")
+            return reject_booking(db, actor, path_id(booking_id))
 
         @self.app.post("/api/admin/bookings/<booking_id>/cancel")
         @json_write("ADMIN")
@@ -217,6 +224,26 @@ class BookingTests(unittest.TestCase):
     def test_student_cancel_before_approval(self):
         self.check_transition_race(1)
 
+    def test_admin_rejects_pending_and_releases_slot(self):
+        self.assertEqual(self.submit().status_code, 201)
+        reject = "/api/admin/bookings/1/reject"
+        self.error(self.post(1, reject), 403, "FORBIDDEN")
+        self.assertEqual(self.reason(), "SLOT_OCCUPIED")
+        self.success(self.post(3, reject), 200,
+                     {"id": 1, "slot_id": 21, "status": "REJECTED"})
+        self.assertIsNone(self.reason())
+        self.error(self.post(3, reject), 409, "BOOKING_STATE_CONFLICT")
+        self.assertEqual(self.submit(2).status_code, 201)
+        self.assertEqual(self.state(), [(1, 21, 1, "REJECTED", 3), (2, 21, 2, "PENDING", 2)])
+
+    def test_rejection_cannot_override_an_approval(self):
+        self.assertEqual(self.submit().status_code, 201)
+        self.assertEqual(self.post(3, "/api/admin/bookings/1/approve").status_code, 200)
+        self.error(self.post(3, "/api/admin/bookings/1/reject"), 409,
+                   "BOOKING_STATE_CONFLICT")
+        self.assertEqual(self.state(), [(1, 21, 1, "APPROVED", 3)])
+        self.assertEqual(self.reason(), "SLOT_OCCUPIED")
+
     def test_old_cancel_replay_after_rebooking(self):
         self.assertIsNone(self.reason())
         self.assertEqual(self.submit().status_code, 201)
@@ -224,7 +251,7 @@ class BookingTests(unittest.TestCase):
         self.assertIsNone(self.reason())
         self.assertEqual(self.submit(2).status_code, 201)
         self.error(self.post(1, CREATE + "/1/cancel"), 409, "BOOKING_STATE_CONFLICT")
-        self.error(self.submit(), 409, "SLOT_OCCUPIED")
+        self.error(self.submit(4), 409, "SLOT_OCCUPIED")
         self.assertEqual(self.state(), [(1, 21, 1, "CANCELLED", 1), (2, 21, 2, "PENDING", 2)])
 
     def test_permissions_and_csrf_precede_parsing_and_writes(self):

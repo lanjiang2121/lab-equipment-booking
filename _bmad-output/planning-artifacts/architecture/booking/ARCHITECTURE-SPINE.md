@@ -14,9 +14,10 @@ binds: [FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10, FR
 
 # 课题组共享器材预约架构评审稿
 
-供四人小组评审。以 GitHub `main` 的 `72daf54` 为生效基线。PR #3 的 `74ff3b0` 仍处于「要求修改」，本文引用的 FR、AC、NFR 和编号问题来自该 PR，供评审对照。C 同学发来的《架构与接口约定》v0.1 是设计输入。本稿供小组评审。七条决策的备选项及取舍见[课程架构文档](architecture.md)。 [已合并简报](https://github.com/lanjiang2121/lab-equipment-booking/blob/72daf543f5586b376e37bad296e7a35e955a409e/_bmad-output/planning-artifacts/briefs/brief-BMAD-2026-12-03/brief.md) · [PR #3 及评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3)
+供四人小组评审。以 `main` 已合并的定稿 PRD（`c81633e`）为基线。C 的《架构与接口约定》v0.1 为设计输入。备选方案及取舍见[课程架构文档](architecture.md)。 [定稿 PRD](../../prds/prd-BMAD-2026-12-03/prd.md)
 
-简报已明确提交后即占用、审批通过后继续占用、学生仅可在审批前取消自己的预约、管理员可在预约时段之外取消有效预约，以及只有无有效预约的时段才能关闭。评审先确认[接口约定中的待决规则](INTERFACE-CONTRACT.md#小组待决项)，再用同一份接口约定联调。仓库 README 由 B 负责共享架构，A 负责器材查询与需求。 [仓库分工](https://github.com/lanjiang2121/lab-equipment-booking/blob/72daf543f5586b376e37bad296e7a35e955a409e/README.md)
+
+定稿 PRD 明确提交后即占用、审批通过后继续占用、学生仅可在审批前取消自己的预约、管理员可在预约时段之外取消有效预约，只有无有效预约的时段才能关闭，以及驳回待审批后立即释放时段。小组按[接口约定](INTERFACE-CONTRACT.md)联调。仓库 README 由 B 负责共享架构，A 负责器材查询与需求。 [仓库分工](https://github.com/lanjiang2121/lab-equipment-booking/blob/72daf543f5586b376e37bad296e7a35e955a409e/README.md)
 
 ## 依赖方向
 
@@ -41,7 +42,7 @@ flowchart LR
 
 - **Binds** FR-03、FR-04、FR-08、FR-11、FR-12、NFR-02。
 - **Prevents** A 的可约列表、B 的提交与 C 的关闭校验采用不同的占用定义。
-- **Rule** `slots.status` 只反映开放或关闭。`bookings.status` 中仅 `PENDING` 和 `APPROVED` 计入有效占用。A 查询与 B 提交复用同一个判定，条件为时段开放、符合时段时间规则且无有效占用。C 关闭复用有效占用判定。联调建议采用 now < starts_at；开放区间由 C 在同一写事务内检查，建议禁止同器材 OPEN 时段重叠。若 Q-05 允许重叠，须先扩展跨时段占用检查再上线。
+- **Rule** `slots.status` 只反映开放或关闭。`bookings.status` 中仅 `PENDING` 和 `APPROVED` 计入有效占用。A 查询与 B 提交复用同一个判定，条件为时段开放、符合时段时间规则且无有效占用。C 关闭复用有效占用判定。联调建议采用 now < starts_at；开放区间由 C 在同一写事务内检查，禁止同器材时段重叠，允许首尾相接。
 
 ### AD-3 取得写锁后检查并写入
 
@@ -53,7 +54,7 @@ flowchart LR
 
 - **Binds** FR-05、FR-08–FR-11 及 PR #3 的旧取消重放用例。
 - **Prevents** 重复有效预约、旧取消请求误影响后来产生的新预约。
-- **Rule** 在 `bookings(slot_id)` 上创建仅包含 `PENDING` 和 `APPROVED` 的部分唯一索引。审批和取消均按 `booking_id` 加相应当前状态定位。每次重新预约生成新的、不会复用的预约 ID。草案保留 `CANCELLED` 行，历史展示由 Q-04 决定。 [SQLite 部分索引](https://www.sqlite.org/partialindex.html)
+- **Rule** 在 `bookings(slot_id)` 上创建仅包含 `PENDING` 和 `APPROVED` 的部分唯一索引。审批、驳回和取消均按 `booking_id` 加相应当前状态定位。每次重新预约生成新的、不会复用的预约 ID。保留并分别显示 `CANCELLED` 与 `REJECTED` 历史。D 在结束后派生标记并保留预约状态。 [SQLite 部分索引](https://www.sqlite.org/partialindex.html)
 
 ### AD-5 会话身份与服务端鉴权
 
@@ -86,4 +87,4 @@ flowchart LR
 
 ## 本轮交接与待决规则
 
-B 交付两个学生 POST 入口和供 C 调用的预约状态服务。A/C 的读服务与 B 使用相同可约和占用判定；D 用 booking_id 取消。B 的接入方法和真实执行的测试集中在[模块说明](../../../../booking/README.md)。应用工厂、登录与生产样例库归 C，三端页面归各负责人。审批与提交截止时间、驳回和历史、重叠时段仍列为小组建议；见[问题与联调安排](INTERFACE-CONTRACT.md#小组待决项)。
+B 交付两个学生 POST 入口和供 C 调用的预约状态服务。A/C 的读服务与 B 使用相同可约和占用判定；D 用 booking_id 取消。B 的接入方法和真实执行的测试集中在[模块说明](../../../../booking/README.md)。应用工厂、登录与生产样例库归 C，三端页面归各负责人。联调以开始时刻截止预约和通过审批，显示时区采用上海时间建议；见[问题与联调安排](INTERFACE-CONTRACT.md#小组待决项)。

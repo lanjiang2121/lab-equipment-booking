@@ -23,7 +23,7 @@ CREATE TABLE bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slot_id INTEGER NOT NULL REFERENCES slots(id),
     student_id INTEGER NOT NULL REFERENCES users(id),
-    status TEXT NOT NULL CHECK (status IN ('PENDING', 'APPROVED', 'CANCELLED')),
+    status TEXT NOT NULL CHECK (status IN ('PENDING', 'APPROVED', 'CANCELLED', 'REJECTED')),
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     updated_by_user_id INTEGER NOT NULL REFERENCES users(id)

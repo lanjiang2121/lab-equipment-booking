@@ -35,4 +35,4 @@ python -m venv .venv
 
 - [B 模块接入与测试](booking/README.md)列出学生接口、共享查询和 C 可复用的状态服务。
 - [架构决策与联调](<_bmad-output/planning-artifacts/architecture/booking/architecture.md>)收录七条决策的备选、取舍及验收依据。[接口约定](<_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md>)给出四方字段、错误码及并发结果。
-- [项目规约](_bmad-output/project-context.md)列出可检查的实现规则。时间、驳回、历史展示和开放时段重叠政策的最终口径由小组确认。
+- [项目规约](_bmad-output/project-context.md)列出可检查的实现规则。驳回、历史和时段重叠按定稿 PRD 执行。联调采用开始时刻截止预约及通过审批，页面显示时区待联调确认。
