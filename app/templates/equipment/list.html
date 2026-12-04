@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}器材列表 · 课题组共享器材预约{% endblock %}
+{% block content %}
+<h1>器材列表</h1>
+{% if items %}
+<ul>
+    {% for item in items %}
+    <li>
+        <strong>{{ item.name }}</strong>
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>暂无已登记器材。</p>
+{% endif %}
+{% endblock %}
