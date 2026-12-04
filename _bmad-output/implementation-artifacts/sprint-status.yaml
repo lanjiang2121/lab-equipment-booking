@@ -1,0 +1,65 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-04-2026 17:09
+last_updated: 12-04-2026 17:09
+project: BMAD-sprint
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: in-progress
+  1-1-共享连接-事务和可约判定: done
+  1-2-应用启动-建库和样例数据: backlog
+  1-3-登录-退出与会话保护: backlog
+  1-4-查询器材列表: backlog
+  1-5-管理员登记器材: backlog
+  1-6-管理员开放时段和查看时段安排: backlog
+  1-7-查询当前可约时段: backlog
+  epic-1-retrospective: optional
+
+  epic-2: in-progress
+  2-1-提交预约并立即占用: done
+  2-2-学生取消与旧请求重放: done
+  2-3-从器材页面提交预约: backlog
+  2-4-管理员查看预约安排: backlog
+  2-5-共享审批-驳回和管理员取消服务: done
+  2-6-接入正式管理员审批-驳回和取消入口: backlog
+  2-7-管理员关闭时段: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-查看本人预约-历史及结束标注: backlog
+  3-2-在-我的预约-取消: backlog
+  3-3-首次四模块联调: backlog
+  3-4-整站业务状态与重约验收: backlog
+  3-5-整站并发与事务验收: backlog
+  3-6-整站权限与首版验收记录: backlog
+  epic-3-retrospective: optional
