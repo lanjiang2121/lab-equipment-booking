@@ -1,6 +1,7 @@
-"""管理员的器材和时段入口。"""
+"""管理员的器材、时段及预约入口。"""
 
 import sqlite3
+from functools import wraps
 from unicodedata import category
 
 from flask import (
@@ -13,6 +14,7 @@ from booking.errors import BookingError, is_busy
 from booking.http import json_write, path_id
 from booking.service import require_role
 
+from .admin_bookings import BOOKING_STATUS_LABELS, list_booking_schedule
 from .auth import forbidden, page_login_required
 from .equipment import list_equipment
 from .slots import display_slot_period, list_slot_schedule, open_slot, parse_slot_time
@@ -37,6 +39,7 @@ def dashboard():
         equipment=equipment,
         selected=selected,
         selection_unavailable=selection_requested and selected is None,
+        booking_equipment_id=selected["id"] if selection_requested and selected else None,
         slots=list_slot_schedule(db, selected["id"]) if selected else [],
         display_slot_period=display_slot_period,
     )
@@ -105,27 +108,91 @@ def open_equipment_slot(db, actor, payload, equipment_id):
     return slot
 
 
+def _admin_json_items(view):
+    @wraps(view)
+    def endpoint():
+        try:
+            actor = session.get("user_id")
+            if actor is None:
+                raise BookingError("UNAUTHENTICATED")
+            db = get_db()
+            require_role(db, actor, "ADMIN")
+            response = jsonify(data={"items": view(db)})
+        except (BookingError, sqlite3.Error, OverflowError) as exc:
+            if isinstance(exc, BookingError):
+                error = exc
+            elif isinstance(exc, sqlite3.Error) and is_busy(exc):
+                error = BookingError("DB_BUSY")
+            else:
+                current_app.logger.exception("读取管理员安排失败")
+                error = BookingError("INTERNAL_ERROR")
+            response = jsonify(error={"code": error.code, "message": str(error)})
+            response.status_code = error.status
+        response.cache_control.no_store = True
+        return response
+
+    return endpoint
+
+
 @bp.get("/api/admin/slots")
-def slot_schedule():
+@_admin_json_items
+def slot_schedule(db):
+    equipment = request.args.get("equipment_id")
+    equipment_id = path_id(equipment) if equipment is not None else None
+    return list_slot_schedule(db, equipment_id)
+
+
+def _single_booking_filter(name):
+    values = request.args.getlist(name)
+    if len(values) > 1:
+        raise BookingError("VALIDATION_ERROR")
+    return (values[0] or None) if values else None
+
+
+def _booking_filters():
+    equipment_id, status = None, None
+    invalid = []
     try:
-        actor = session.get("user_id")
-        if actor is None:
-            raise BookingError("UNAUTHENTICATED")
-        db = get_db()
-        require_role(db, actor, "ADMIN")
-        equipment_id = request.args.get("equipment_id")
-        if equipment_id is not None:
-            equipment_id = path_id(equipment_id)
-        response = jsonify(data={"items": list_slot_schedule(db, equipment_id)})
-    except (BookingError, sqlite3.Error, OverflowError) as exc:
-        if isinstance(exc, BookingError):
-            error = exc
-        elif isinstance(exc, sqlite3.Error) and is_busy(exc):
-            error = BookingError("DB_BUSY")
-        else:
-            current_app.logger.exception("读取时段安排失败")
-            error = BookingError("INTERNAL_ERROR")
-        response = jsonify(error={"code": error.code, "message": str(error)})
-        response.status_code = error.status
-    response.cache_control.no_store = True
-    return response
+        equipment = _single_booking_filter("equipment_id")
+        if equipment is not None:
+            equipment_id = path_id(equipment)
+    except BookingError:
+        invalid.append("器材")
+    try:
+        status = _single_booking_filter("status")
+        if status is not None and status not in BOOKING_STATUS_LABELS:
+            raise BookingError("VALIDATION_ERROR")
+    except BookingError:
+        invalid.append("状态")
+        status = None
+    return equipment_id, status, invalid
+
+
+@bp.get("/api/admin/bookings")
+@_admin_json_items
+def booking_schedule_api(db):
+    equipment_id, status, invalid = _booking_filters()
+    if invalid:
+        raise BookingError("VALIDATION_ERROR")
+    return list_booking_schedule(db, equipment_id, status)
+
+
+@bp.get("/admin/bookings")
+@page_login_required("ADMIN")
+def booking_schedule_page():
+    db = get_db()
+    equipment_id, status, invalid = _booking_filters()
+    items = [] if invalid else list_booking_schedule(db, equipment_id, status)
+    equipment = list_equipment(db)
+    missing_equipment = equipment_id is not None and all(item["id"] != equipment_id for item in equipment)
+    return render_template(
+        "admin/bookings.html",
+        items=items,
+        equipment=equipment,
+        equipment_id=equipment_id,
+        status=status,
+        missing_equipment=missing_equipment,
+        status_labels=BOOKING_STATUS_LABELS,
+        invalid_filters=invalid,
+        display_slot_period=display_slot_period,
+    ), 422 if invalid else 200

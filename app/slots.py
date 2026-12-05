@@ -26,7 +26,7 @@ def parse_slot_time(value):
     return (utc_time - UTC_EPOCH) // timedelta(seconds=1)
 
 
-def _utc_text(seconds):
+def format_utc_time(seconds):
     value = UTC_EPOCH + timedelta(seconds=seconds)
     return value.isoformat(timespec="seconds").removesuffix("+00:00") + "Z"
 
@@ -57,8 +57,8 @@ def list_slot_schedule(db, equipment_id=None):
     return [
         dict(
             row,
-            starts_at=_utc_text(row["starts_at"]),
-            ends_at=_utc_text(row["ends_at"]),
+            starts_at=format_utc_time(row["starts_at"]),
+            ends_at=format_utc_time(row["ends_at"]),
             has_active_booking=bool(row["has_active_booking"]),
         )
         for row in rows
@@ -90,6 +90,6 @@ def open_slot(db, actor, equipment_id, starts_at, ends_at):
         ).lastrowid
 
     return {
-        "id": slot_id, "equipment_id": equipment_id, "starts_at": _utc_text(starts_at),
-        "ends_at": _utc_text(ends_at), "status": "OPEN",
+        "id": slot_id, "equipment_id": equipment_id, "starts_at": format_utc_time(starts_at),
+        "ends_at": format_utc_time(ends_at), "status": "OPEN",
     }
