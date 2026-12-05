@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS slots (
     created_at INTEGER NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS ix_slots_equipment_start ON slots(equipment_id, starts_at);
+
 CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slot_id INTEGER NOT NULL REFERENCES slots(id),

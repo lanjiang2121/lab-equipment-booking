@@ -41,6 +41,8 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 启动后访问 `http://127.0.0.1:5000/login`，用初始化时显示的样例账号及密码登录。管理员进入 `/admin`，输入器材名称和选填描述后点击「登记器材」。成功后页面刷新，「已登记器材」会选中新器材。学生登录后进入 `/equipment`，器材查询由 A 的故事 1.4 接入。
 
+在 `/admin` 选择器材并点击「查看时段」，按北京时间填写未来的起止时间。开放成功后，在该器材的安排里查看新时段及占用。时段冲突按器材判断，允许首尾相接。管理员安排保留已关闭时段。已有数据库可以再次运行 `init-db`，补充时段查询索引并保留数据。
+
 A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。A 的器材列表可调用 `app.equipment.list_equipment(db)`，与管理员选择器读取相同记录。切换 SQLite 数据库文件后重新登录。
 
 ## B 模块 · 预约、取消与架构
