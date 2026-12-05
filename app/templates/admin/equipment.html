@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}器材管理 · 课题组共享器材预约{% endblock %}
+{% block content %}
+<h1>器材管理</h1>
+<form id="equipment-form" method="post" action="{{ url_for('admin.register_equipment') }}">
+    <label for="equipment-name">器材名称</label>
+    <input id="equipment-name" name="name" required>
+    <label for="equipment-description">器材描述（选填）</label>
+    <input id="equipment-description" name="description">
+    <button type="submit" disabled>登记器材</button>
+    <noscript><p>启用 JavaScript 后可以登记器材。</p></noscript>
+    <p id="equipment-feedback" role="alert"></p>
+</form>
+<p>
+    <label for="registered-equipment">已登记器材</label>
+    <select id="registered-equipment"{% if not equipment %} disabled{% endif %}>
+        {% for item in equipment %}
+        <option value="{{ item.id }}"{% if item.id == selected_id %} selected{% endif %}>{{ item.name }}（#{{ item.id }}）</option>
+        {% else %}
+        <option>暂无已登记器材</option>
+        {% endfor %}
+    </select>
+</p>
+<script>
+    const equipmentForm = document.getElementById("equipment-form");
+    const equipmentFeedback = document.getElementById("equipment-feedback");
+    const submitButton = equipmentForm.querySelector('button[type="submit"]');
+    submitButton.disabled = false;
+
+    equipmentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        equipmentFeedback.textContent = "";
+
+        const formData = new FormData(equipmentForm);
+        const payload = { name: formData.get("name") };
+        const description = formData.get("description");
+        if (description) {
+            payload.description = description;
+        }
+
+        try {
+            const response = await fetch(equipmentForm.action, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+                },
+                body: JSON.stringify(payload),
+            });
+            if (response.status === 401) {
+                window.location.assign({{ url_for('auth.login_page') | tojson }});
+                return;
+            }
+            if (response.status === 201) {
+                window.location.assign(response.headers.get("Location"));
+                return;
+            }
+            const result = await response.json();
+            equipmentFeedback.textContent = result.error.message;
+        } catch {
+            equipmentFeedback.textContent = "暂时无法确认登记结果，请刷新器材列表。";
+        }
+        submitButton.disabled = false;
+    });
+</script>
+{% endblock %}
