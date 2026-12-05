@@ -8,15 +8,39 @@
 <h1>{{ equipment.name }}</h1>
 {% if equipment.description %}<p>{{ equipment.description }}</p>{% endif %}
 <h2>当前可约时段</h2>
+{% set can_book = g.current_user.role == "STUDENT" %}
+{% if can_book %}{% set periods = periods|selectattr("0.id", "gt", 0)|list %}{% endif %}
 {% if periods %}
-<ul>
+{% if can_book %}
+<form id="equipment-booking" method="post" action="{{ url_for('booking.submit') }}"
+      data-slots-url="{{ url_for('equipment.equipment_slots_api', equipment_id=equipment.id) }}">
+<fieldset style="border:0; padding:0; margin:0">
+<legend>选择一个可约时段</legend>
+{% endif %}
+<ul{% if can_book %} id="bookable-slots"{% endif %}>
     {% for slot, period in periods %}
     <li data-slot-id="{{ slot.id }}">
+        {% if can_book %}
+        <label>
+            <input type="radio" name="slot_id" value="{{ slot.id }}"
+                   style="display:inline; width:auto; margin:0 .4rem 0 0" required>
+        {% endif %}
         <time datetime="{{ slot.starts_at }}">{{ period[0] }}</time>
         至 <time datetime="{{ slot.ends_at }}">{{ period[1] }}</time>
+        {% if can_book %}</label>{% endif %}
     </li>
     {% endfor %}
 </ul>
+{% if can_book %}
+<p id="bookable-slots-empty" tabindex="-1" hidden>暂无可约时段。</p>
+<button type="submit" disabled>提交预约</button>
+</fieldset>
+</form>
+<p id="booking-error" role="alert"></p>
+<button id="retry-slot-refresh" type="button" hidden>重新查询可约时段</button>
+<p id="booking-status" role="status"><span></span> <a href="/me/bookings" hidden>我的预约</a></p>
+<script src="{{ url_for('static', filename='equipment-booking.js') }}" defer></script>
+{% endif %}
 {% else %}
 <p>暂无可约时段。</p>
 {% endif %}
