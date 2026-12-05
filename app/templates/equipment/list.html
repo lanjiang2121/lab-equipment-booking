@@ -6,7 +6,7 @@
 <ul>
     {% for item in items %}
     <li>
-        <strong>{{ item.name }}</strong>
+        <strong><a href="{{ url_for('equipment.equipment_detail', equipment_id=item.id) }}">{{ item.name }}</a></strong>
         {% if item.description %}<p>{{ item.description }}</p>{% endif %}
     </li>
     {% endfor %}

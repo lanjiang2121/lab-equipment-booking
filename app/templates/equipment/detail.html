@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ error or equipment.name }} · 课题组共享器材预约{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('equipment.equipment_page') }}">返回器材列表</a></p>
+{% if error %}
+<h1>{{ error }}</h1>
+{% else %}
+<h1>{{ equipment.name }}</h1>
+{% if equipment.description %}<p>{{ equipment.description }}</p>{% endif %}
+<h2>当前可约时段</h2>
+{% if periods %}
+<ul>
+    {% for slot, period in periods %}
+    <li data-slot-id="{{ slot.id }}">
+        <time datetime="{{ slot.starts_at }}">{{ period[0] }}</time>
+        至 <time datetime="{{ slot.ends_at }}">{{ period[1] }}</time>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>暂无可约时段。</p>
+{% endif %}
+{% endif %}
+{% endblock %}
