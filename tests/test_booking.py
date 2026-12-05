@@ -352,6 +352,18 @@ class BookingTests(unittest.TestCase):
         self.assertEqual(self.state(), [(1, 21, 1, "CANCELLED", 3)])
         self.assertIsNone(self.reason())
 
+    def test_stale_admin_cancel_preserves_rebooked_occupancy(self):
+        self.success(self.submit(), 201, {"id": 1, "slot_id": 21, "status": "PENDING"})
+        self.assertEqual(self.post(3, "/api/admin/bookings/1/approve").status_code, 200)
+        old_cancel = "/api/admin/bookings/1/cancel"
+        self.success(self.post(3, old_cancel), 200,
+                     {"id": 1, "slot_id": 21, "status": "CANCELLED"})
+        self.success(self.submit(2), 201, {"id": 2, "slot_id": 21, "status": "PENDING"})
+
+        self.error(self.post(3, old_cancel), 409, "BOOKING_STATE_CONFLICT")
+        self.error(self.submit(4), 409, "SLOT_OCCUPIED")
+        self.assertEqual(self.state(), [(1, 21, 1, "CANCELLED", 3), (2, 21, 2, "PENDING", 2)])
+
     def test_partial_index_prevents_second_active_row(self):
         self.assertEqual(self.submit().status_code, 201)
         with closing(connect(self.path)) as db:
