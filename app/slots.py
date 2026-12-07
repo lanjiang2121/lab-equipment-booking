@@ -1,11 +1,11 @@
-"""时段的时间规范、开放命令及管理端查询。"""
+"""时段的时间规范、管理命令及查询。"""
 
 import re
 from datetime import UTC, datetime, timedelta, timezone
 
 from booking.db import write_transaction
 from booking.errors import BookingError
-from booking.service import ACTIVE_PREDICATE, require_role
+from booking.service import ACTIVE_PREDICATE, has_active_booking, require_role
 
 
 RFC3339_SECONDS = re.compile(
@@ -93,3 +93,17 @@ def open_slot(db, actor, equipment_id, starts_at, ends_at):
         "id": slot_id, "equipment_id": equipment_id, "starts_at": format_utc_time(starts_at),
         "ends_at": format_utc_time(ends_at), "status": "OPEN",
     }
+
+
+def close_slot(db, actor, slot_id):
+    with write_transaction(db):
+        require_role(db, actor, "ADMIN")
+        slot = db.execute("SELECT status FROM slots WHERE id = ?", (slot_id,)).fetchone()
+        if slot is None:
+            raise BookingError("NOT_FOUND")
+        if slot["status"] == "CLOSED":
+            raise BookingError("SLOT_ALREADY_CLOSED")
+        if has_active_booking(db, slot_id):
+            raise BookingError("SLOT_HAS_ACTIVE_BOOKING")
+        db.execute("UPDATE slots SET status = 'CLOSED' WHERE id = ?", (slot_id,))
+    return {"id": slot_id, "status": "CLOSED"}
