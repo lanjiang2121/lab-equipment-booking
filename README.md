@@ -45,6 +45,8 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 点击「查看预约安排」进入 `/admin/bookings`。可以按器材、预约状态或两者组合筛选。管理员 API `GET /api/admin/bookings` 支持相同的 `equipment_id` 与 `status` 参数。
 
+在预约安排中，管理员可通过、驳回或取消待审批的预约，也可取消已通过的预约。提交后页面保留当前筛选并提示结果。处于使用时段的预约由服务端拒绝取消。
+
 A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。A 的器材列表可调用 `app.equipment.list_equipment(db)`，与管理员选择器读取相同记录。切换 SQLite 数据库文件后重新登录。
 
 ## B 模块 · 预约、取消与架构

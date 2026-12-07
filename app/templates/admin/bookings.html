@@ -19,15 +19,18 @@
         <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
         {% endfor %}
     </select>
-    <button type="submit">筛选</button>
+    <button type="submit" id="booking-filter-submit">筛选</button>
 </form>
+<p id="booking-action-feedback" role="status" tabindex="-1"></p>
+<a id="booking-action-reload" href="{{ request.full_path }}" hidden>重新加载预约安排</a>
+<div id="booking-results" data-login-url="{{ url_for('auth.login_page') }}" data-status-labels='{{ status_labels | tojson }}'>
 {% if invalid_filters %}
 <p role="alert">筛选条件不正确，请重新选择{{ invalid_filters | join('、') }}。</p>
 {% elif items %}
 <div style="overflow-x: auto">
     <table>
         <thead>
-            <tr><th scope="col">预约 ID</th><th scope="col">学生 ID</th><th scope="col">器材</th><th scope="col">预约时段</th><th scope="col">状态</th></tr>
+            <tr><th scope="col">预约 ID</th><th scope="col">学生 ID</th><th scope="col">器材</th><th scope="col">预约时段</th><th scope="col">状态</th><th scope="col">操作</th></tr>
         </thead>
         <tbody>
             {% for item in items %}
@@ -42,6 +45,17 @@
                     {% if period[0].endswith('Z') %}<small>（UTC）</small>{% endif %}
                 </td>
                 <td>{{ status_labels[item.status] }}</td>
+                <td>
+                    {% if item.status in ('PENDING', 'APPROVED') %}
+                    <form method="post" data-booking-id="{{ item.id }}">
+                        {% if item.status == 'PENDING' %}
+                        <button type="submit" formaction="{{ url_for('admin.approve_booking_request', booking_id=item.id) }}" aria-label="通过预约 {{ item.id }}" disabled>通过</button>
+                        <button type="submit" formaction="{{ url_for('admin.reject_booking_request', booking_id=item.id) }}" aria-label="驳回预约 {{ item.id }}" disabled>驳回</button>
+                        {% endif %}
+                        <button type="submit" formaction="{{ url_for('admin.cancel_booking_request', booking_id=item.id) }}" aria-label="取消预约 {{ item.id }}" disabled>取消预约</button>
+                    </form>
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
@@ -50,4 +64,7 @@
 {% else %}
 <p>暂无符合条件的预约。</p>
 {% endif %}
+</div>
+<noscript><p>启用 JavaScript 后可以处理预约。</p></noscript>
+<script src="{{ url_for('static', filename='admin-bookings.js') }}" defer></script>
 {% endblock %}
