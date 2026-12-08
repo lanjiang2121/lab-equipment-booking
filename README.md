@@ -39,6 +39,8 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 `init-db --demo` 添加 `demo_admin`、`demo_student1`、`demo_student2` 和一台样例相机。首次新增账号时，终端显示其随机生成的临时密码，数据库保存密码哈希。重复执行保留已有数据和密码。需要空库时，将 `BOOKING_DATABASE` 指向一个新文件，再运行 `init-db`。
 
+若早期联调库的预约状态约束不兼容（例如不允许 `REJECTED`），初始化会停止并保留原文件。仅需新建演示库时，将 `BOOKING_DATABASE` 指向尚不存在的 SQLite 文件，再运行 `init-db --demo`；需要保留旧数据时，请另行备份和迁移。
+
 启动后访问 `http://127.0.0.1:5000/login`，用初始化时显示的样例账号及密码登录。管理员进入 `/admin`，学生进入 `/equipment`。这两个入口暂显示当前账号与退出按钮，后续由正式管理与查询页面接管。A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。切换 SQLite 数据库文件后重新登录。
 
 ## B 模块 · 预约、取消与架构
