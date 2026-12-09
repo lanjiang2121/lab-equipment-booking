@@ -7,7 +7,7 @@
 {% else %}
 <table>
     <thead>
-        <tr><th>器材</th><th>时段</th><th>状态</th><th>标记</th></tr>
+        <tr><th>器材</th><th>时段</th><th>状态</th><th>标记</th><th>操作</th></tr>
     </thead>
     <tbody>
         {% for item in items %}
@@ -17,9 +17,17 @@
             <td>{{ period[0] }} 至 {{ period[1] }}</td>
             <td>{{ status_labels[item.status] }}</td>
             <td>{% if item.is_ended %}已结束{% else %}—{% endif %}</td>
+            <td>
+                {% if item.status == "PENDING" %}
+                <button type="button" data-cancel-url="{{ url_for('booking.cancel', booking_id=item.id) }}">取消</button>
+                {% else %}—{% endif %}
+            </td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+<p id="cancel-error" role="alert"></p>
+<noscript><p>取消预约需要启用 JavaScript。</p></noscript>
+<script src="{{ url_for('static', filename='me-bookings.js') }}" defer></script>
 {% endif %}
 {% endblock %}
