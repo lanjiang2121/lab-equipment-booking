@@ -12,6 +12,7 @@ from werkzeug.security import check_password_hash
 
 from app import create_app
 from booking.db import connect
+from booking.service import reject_booking
 
 
 class AppBootstrapTests(unittest.TestCase):
@@ -110,7 +111,10 @@ class AppBootstrapTests(unittest.TestCase):
             self.assertEqual(exc.exception.sqlite_errorcode, sqlite3.SQLITE_CONSTRAINT_UNIQUE)
             db.execute("UPDATE bookings SET status = 'CANCELLED' WHERE id = ?", (first,))
             second = db.execute(insert, (slot_id, student_id, "PENDING", student_id)).lastrowid
-            db.execute("UPDATE bookings SET status = 'REJECTED' WHERE id = ?", (second,))
+            admin_id = db.execute(
+                "SELECT id FROM users WHERE username = 'demo_admin'"
+            ).fetchone()[0]
+            self.assertEqual(reject_booking(db, admin_id, second)["status"], "REJECTED")
             db.execute(insert, (slot_id, student_id, "PENDING", student_id))
             self.assertEqual(
                 [row["status"] for row in db.execute(
@@ -153,6 +157,30 @@ class AppBootstrapTests(unittest.TestCase):
         with closing(connect(self.database)) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM users").fetchone()[0], 0)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM equipment").fetchone()[0], 0)
+
+    def test_initialization_rejects_old_booking_schema_without_modifying_it(self):
+        # 与早期 B 模块相同：有效预约索引正确，但 bookings.status 不含 REJECTED。
+        schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+        self.assertIn(", 'REJECTED'", schema)
+        old_schema = schema.replace(", 'REJECTED'", "", 1)
+        self.database.parent.mkdir()
+        with closing(connect(self.database)) as db:
+            db.executescript(old_schema)
+            db.execute(
+                "INSERT INTO equipment(name, description, created_at) VALUES (?, ?, 1)",
+                ("保留的旧器材", "不得覆盖"),
+            )
+        before = self.database.read_bytes()
+
+        for demo in (False, True):
+            with self.subTest(demo=demo):
+                args = ["init-db", "--demo"] if demo else ["init-db"]
+                result = self.app.test_cli_runner().invoke(args=args)
+                self.assertEqual(result.exit_code, 1, result.output)
+                self.assertIn("需要支持 REJECTED", result.output)
+                self.assertIn("BOOKING_DATABASE", result.output)
+                self.assertNotIn("数据库已初始化", result.output)
+                self.assertEqual(self.database.read_bytes(), before)
 
     def test_initialization_rejects_incompatible_existing_active_index(self):
         self.initialize_demo()

@@ -26,6 +26,27 @@ WHERE status IN ('PENDING', 'APPROVED')
 """
 
 
+def check_existing_booking_status(db):
+    """拒绝不符合项目状态约束的旧表，不在初始化时迁移已有数据。"""
+    definition = db.execute(
+        "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = ?",
+        ("bookings",),
+    ).fetchone()
+    if definition is None:
+        return
+    # 只识别应用维护的状态约束，仅出现 REJECTED 字样并不能证明约束兼容。
+    expected = (
+        ",status TEXT NOT NULL CHECK ("
+        "status IN ('PENDING', 'APPROVED', 'CANCELLED', 'REJECTED')),"
+    )
+    if "".join(expected.split()) not in "".join((definition["sql"] or "").split()):
+        raise click.ClickException(
+            "旧数据库的预约状态约束与当前契约不一致（需要支持 REJECTED）。"
+            "原数据库未修改；如需新建演示库，请将 BOOKING_DATABASE 指向新的 SQLite 文件，"
+            "再运行 init-db --demo。"
+        )
+
+
 def check_active_booking_index(db):
     definition = db.execute(
         "SELECT sql FROM sqlite_schema WHERE type = 'index' AND name = ?",
@@ -79,6 +100,7 @@ def init_db_command(demo):
             statements = schema.read().decode("utf-8")
         db = get_db()
         with write_transaction(db) as now:
+            check_existing_booking_status(db)
             db.executescript(statements)
             check_active_booking_index(db)
             if demo:
