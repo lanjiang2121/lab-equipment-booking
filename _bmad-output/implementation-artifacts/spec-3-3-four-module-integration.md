@@ -48,12 +48,13 @@ context: ['_bmad-output/implementation-artifacts/epic-3-context.md', '_bmad-outp
 ```powershell
 uv run --with flask --with pytest python -m pytest tests/test_integration_flow.py -q
 uv run --with flask --with pytest python -m pytest tests --ignore=tests/browser -q
+uv run --with flask --with pytest --with playwright python -m pytest tests/browser/test_me_bookings_browser.py -q
 ```
 
-结果：联调用例 2 passed；全量回归 99 passed、88 subtests passed。
+结果：联调用例 2 passed；全量回归 118 passed、96 subtests；浏览器用例 3 passed（9.84 秒）。
 
 ## 待办
 
-- 真实浏览器走查：需安装 Chrome 与 `playwright==1.65.3`，覆盖提交与取消的页面交互。
+- 真实浏览器走查已用 Playwright 自带 chromium 完成（`tests/browser/test_me_bookings_browser.py`，3 passed）；A 的 `tests/browser` 用例硬编码 `channel="chrome"`，本机无 Chrome 且 `playwright install chrome` 需管理员权限，故未能执行，已整理为评审意见。
 - A、C 的分支合并进 `main` 后，在 `main` 上重跑本用例，替换当前基于本地合并的验证。
 - 合并后把 `sprint-status.yaml` 中 `3-3-首次四模块联调` 置为 `done`。

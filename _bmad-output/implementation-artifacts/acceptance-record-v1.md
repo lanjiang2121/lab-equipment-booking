@@ -76,6 +76,6 @@ HTTP 实测（服务日志为原始记录）：
 
 ## 5. 遗留与限制
 
-1. 浏览器级走查未执行（缺 Chrome + `playwright==1.65.3`）；A 的 `tests/browser` 目前不被常规回归收集。
+1. 浏览器级走查已用 Playwright 自带 chromium 完成（`tests/browser/test_me_bookings_browser.py`，3 passed）：提交、取消、他人重约、过期页面 409 均已验证。A 的 `tests/browser` 用例硬编码 `channel="chrome"`，本机未装 Google Chrome，`playwright install chrome` 因缺少管理员权限失败，故 A 的 5 个浏览器用例未能执行。
 2. 本记录基于 `d/integration-3-3` 的本地合并结果；A、C 的 PR 合并进 `main` 后需在 `main` 上重跑本节全部用例。
 3. 3.6 断言 2 的页面 403 只断言语义（权限文案、无预约数据），未锁定 C 的具体文案，避免为他人页面写死字符串。

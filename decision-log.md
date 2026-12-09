@@ -2,7 +2,7 @@
 
 记录小组在本仓库中参与的实际决策：智能体提了什么、我们怎么判断、依据哪条 FR/NFR/AD/PC、改动了哪些产物、事后是否被验证。
 
-数量：22 条；其中**否决或实质修改智能体输出 17 条**（D-003、D-004、D-005、D-006、D-007、D-008、D-009、D-010、D-012、D-013、D-016、D-017、D-018、D-019、D-020、D-021、D-022）。
+数量：24 条；其中**否决或实质修改智能体输出 19 条**（D-003、D-004、D-005、D-006、D-007、D-008、D-009、D-010、D-012、D-013、D-016、D-017、D-018、D-019、D-020、D-021、D-022、D-023、D-024）。
 
 > 说明：`验证` 一栏只写已经跑过的证据（测试、提交、文件），未发生或未完成的写明「待验证」，不以计划代替结果。
 
@@ -183,3 +183,19 @@
 - **判断**：不采纳。依据 NFR-01 与记录的可复查性：测试客户端不经过 WSGI 服务、不读 README 里的 `BOOKING_SECRET_KEY` 与 `BOOKING_DATABASE`，无法证明「照 README 能起来」。
 - **结果**：本地 `git clone` 到独立目录（HEAD `1f9c665`）→ `python -m venv` → `pip install -r requirements.txt` → `init-db --demo` → `flask --app app run --port 5057`，用 HTTP 实测并保留服务日志。
 - **验证**：`GET /` 200 `{"data":{"status":"ok"}}`；`GET /login` 200；`POST /login` 303 → `/equipment` 200；`GET /me/bookings` 200；学生会话 `/admin` 与 `/api/admin/bookings` 均 403。
+
+## D-023 2026-12-09 浏览器验收用自带 chromium，不依赖本机 Chrome
+
+- **触发**：补装 Playwright 后，先尝试跑 A 的 `tests/browser/test_equipment_booking.py`，5 个用例全部 ERROR：`Chromium distribution 'chrome' is not found`。
+- **建议**：按 A 的写法用 `channel="chrome"`，保持两边用例一致。
+- **判断**：不采纳。依据：本机未安装 Google Chrome，`playwright install chrome` 实测失败（需管理员权限）；把验收绑在“本机恰好装有 Chrome”上，无法在别人机器上复现。自带 chromium 由 `playwright install chromium` 一次装好，与 `requirements-dev.txt` 中的版本锁定一致。
+- **结果**：新增 `tests/browser/test_me_bookings_browser.py`，`playwright.chromium.launch()` 无 channel；A 的用例未改动，问题转为评审意见反馈给 A。
+- **验证**：D 的 3 个用例 3 passed（9.84 秒）；A 的 5 个用例仍因缺 Chrome 无法在本机执行，已如实记录于 `acceptance-record-v1.md` 遗留第 1 条。
+
+## D-024 2026-12-09 浏览器用例单独跑，不进入常规回归
+
+- **触发**：装好 Playwright 后，`pytest tests` 可以把 `tests/browser` 一起收集。
+- **建议**：取消 `--ignore=tests/browser`，一条命令跑全部。
+- **判断**：不采纳。依据：`requirements.txt` 只含 Flask 与 Jinja2，评审者不一定装了浏览器；让默认回归依赖 150MB 的浏览器下载，会把“拉下代码就能跑”的底线抬高。
+- **结果**：新增 `requirements-dev.txt`（`-r requirements.txt` + `pytest` + `playwright==1.65.3`），常规回归保持 `--ignore=tests/browser`，浏览器用例用带 `--with playwright` 的命令单独跑。
+- **验证**：常规回归 118 passed、96 subtests；浏览器用例 3 passed；两条命令均已写入 `spec-3-3` 与验收记录。
