@@ -3,4 +3,5 @@
 {% block content %}
 <h1>{{ heading }}</h1>
 <p>当前账号 {{ g.current_user['username'] }}</p>
+<p><a href="{{ url_for('equipment.equipment_page') }}">查询器材</a></p>
 {% endblock %}

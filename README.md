@@ -52,6 +52,11 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 在预约安排中，管理员可通过、驳回或取消待审批的预约，也可取消已通过的预约。提交后页面保留当前筛选并提示结果。处于使用时段的预约由服务端拒绝取消。
 
 A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。A 的器材列表可调用 `app.equipment.list_equipment(db)`，与管理员选择器读取相同记录。切换 SQLite 数据库文件后重新登录。
+启动后访问 `http://127.0.0.1:5000/login`，用初始化时显示的样例账号及密码登录。管理员进入 `/admin`，学生进入 `/equipment`。A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。切换 SQLite 数据库文件后重新登录。
+
+## A 模块 · 查询器材
+
+学生登录后可在 `/equipment` 看到「样例相机」，管理员从 `/admin` 点击「查询器材」可打开同一列表。在同一登录会话访问 `GET /api/equipment` 可读取按 `id` 排序的 `data.items`。C 的器材选择器可使用 `app.equipment.list_equipment(db)`，传入同一请求的 SQLite 连接。
 
 ## B 模块 · 预约、取消与架构
 
