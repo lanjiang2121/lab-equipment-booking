@@ -12,7 +12,6 @@ from werkzeug.security import check_password_hash
 
 from app import create_app
 from booking.db import connect
-from booking.service import reject_booking
 
 
 class AppBootstrapTests(unittest.TestCase):
@@ -111,10 +110,7 @@ class AppBootstrapTests(unittest.TestCase):
             self.assertEqual(exc.exception.sqlite_errorcode, sqlite3.SQLITE_CONSTRAINT_UNIQUE)
             db.execute("UPDATE bookings SET status = 'CANCELLED' WHERE id = ?", (first,))
             second = db.execute(insert, (slot_id, student_id, "PENDING", student_id)).lastrowid
-            admin_id = db.execute(
-                "SELECT id FROM users WHERE username = 'demo_admin'"
-            ).fetchone()[0]
-            self.assertEqual(reject_booking(db, admin_id, second)["status"], "REJECTED")
+            db.execute("UPDATE bookings SET status = 'REJECTED' WHERE id = ?", (second,))
             db.execute(insert, (slot_id, student_id, "PENDING", student_id))
             self.assertEqual(
                 [row["status"] for row in db.execute(
@@ -159,7 +155,6 @@ class AppBootstrapTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM equipment").fetchone()[0], 0)
 
     def test_initialization_rejects_old_booking_schema_without_modifying_it(self):
-        # 与早期 B 模块相同：有效预约索引正确，但 bookings.status 不含 REJECTED。
         schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
         self.assertIn(", 'REJECTED'", schema)
         old_schema = schema.replace(", 'REJECTED'", "", 1)

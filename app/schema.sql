@@ -35,3 +35,5 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_bookings_active_slot ON bookings(slot_id)
 WHERE status IN ('PENDING', 'APPROVED');
+
+CREATE INDEX IF NOT EXISTS ix_bookings_slot_status ON bookings(slot_id, status);

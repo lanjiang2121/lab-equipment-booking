@@ -34,7 +34,6 @@ def check_existing_booking_status(db):
     ).fetchone()
     if definition is None:
         return
-    # 只识别应用维护的状态约束，仅出现 REJECTED 字样并不能证明约束兼容。
     expected = (
         ",status TEXT NOT NULL CHECK ("
         "status IN ('PENDING', 'APPROVED', 'CANCELLED', 'REJECTED')),"
