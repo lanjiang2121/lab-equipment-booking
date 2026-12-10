@@ -2,6 +2,25 @@
 
 本模块注册两个学生 JSON 写接口，并向 C 提供审批通过、驳回和管理员取消命令。A 与 B 复用可约判定，C 关闭时段复用占用判定。字段和业务码见[四模块接口约定](../_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md)。
 
+## B 的架构和组员接入
+
+四个模块运行在同一个 Flask 应用，使用同一份 SQLite 数据库。C 注册 `booking.init_app(app)` 并提供会话和初始化数据。A、C、D 各自实现查询或页面，预约状态及有效占用统一由 `booking.service` 处理。每条写命令在 `BEGIN IMMEDIATE` 取得写锁后重读状态，提交成功才返回。数据库使用部分唯一索引保证同一时段最多有一笔待审批或已通过的预约。[架构决策与取舍](../_bmad-output/planning-artifacts/architecture/booking/architecture.md)
+
+| 组员 | 从哪里接入 | 需要核对的结果 |
+| --- | --- | --- |
+| **A · 器材与时段查询** | 用 `slot_unavailable_reason(db, slot_id, now_utc)` 判断可约性。点击预约时，把列表中**时段的** `id` 作为 `slot_id` 传给 `POST /api/bookings`。 | `201` 返回预约 `id` 和 `PENDING`。遇到 `409 SLOT_CLOSED`、`SLOT_NOT_BOOKABLE` 或 `SLOT_OCCUPIED` 时保留当前器材并刷新时段。 |
+| **C · 管理员与集成** | 管理员路由调用 `approve_booking`、`reject_booking` 或 `cancel_admin_booking`。关闭时段在同一个 `write_transaction(db)` 内查时段并调用 `has_active_booking`。 | 审批通过继续占用，驳回或取消释放占用。关闭先提交，后到的预约返回 `SLOT_CLOSED`；预约先提交，关闭返回 `SLOT_HAS_ACTIVE_BOOKING`。 |
+| **D · 我的预约与验收** | `GET /api/me/bookings` 是 D 的查询接口约定。取消时用列表中的**预约的** `id` 调用已实现的 `POST /api/bookings/<booking_id>/cancel`。 | 仅本人待审批预约可取消。成功返回 `CANCELLED` 后刷新本人列表。历史保留取消与驳回记录，`now >= ends_at` 时额外标记「已结束」。 |
+
+`slot_id` 标识可预约的时段，`booking_id` 标识一次具体申请。比如 A 把时段 `21` 交给 B，B 返回预约 `37`。D 调用 `POST /api/bookings/37/cancel`。同一时段重新预约时会生成新的预约 ID，重发针对 `37` 的取消请求会返回 `409 BOOKING_STATE_CONFLICT`，新预约继续占用。
+
+### 首次联调
+
+1. C 准备一个管理员、两个学生和一台器材的未来空闲时段，提供同一个数据库和登录入口。
+2. A 查到时段，学生甲预约成功。A 刷新后该时段不可约，C 和 D 刷新后分别看到管理安排和甲的待审批记录。
+3. 甲取消后，乙通过另一会话重约。D 核对甲为已取消、乙为待审批，C 核对有效预约只有乙的一笔。再重发甲的旧取消请求，确认乙仍占用。
+4. D 用另一个空闲时段同步发两个预约请求，核对 `201` 和 `409 SLOT_OCCUPIED` 各一笔，并查看数据库有效预约数。B 已用临时数据库自动化复验，整站联调使用 C 的实际登录和各模块页面。
+
 ## 独立复跑
 
 在仓库根目录运行。需要 CPython 3.12 或更高版本、SQLite 3.38 或更高版本。本次运行环境为 CPython 3.12.3、Flask 3.1.3、SQLite 3.45.1。
