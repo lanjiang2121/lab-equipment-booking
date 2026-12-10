@@ -11,6 +11,7 @@ import booking
 from .admin import bp as admin_bp
 from .auth import bp as auth_bp
 from .bootstrap import init_db_command
+from .equipment import bp as equipment_bp
 
 
 def create_app(config=None):
@@ -34,6 +35,7 @@ def create_app(config=None):
     booking.init_app(app)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(equipment_bp)
     app.cli.add_command(init_db_command)
 
     @app.get("/")

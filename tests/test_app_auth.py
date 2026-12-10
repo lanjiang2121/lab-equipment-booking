@@ -9,7 +9,7 @@ from pathlib import Path
 from app import create_app
 from app.auth import page_login_required
 from app.equipment import list_equipment
-from booking.db import connect
+from booking.db import connect, get_db
 
 
 class AppAuthTests(unittest.TestCase):
@@ -296,16 +296,99 @@ class AppAuthTests(unittest.TestCase):
         self.assertEqual(response.status_code, 303)
         self.assertEqual(response.location, "/equipment")
 
-    def test_later_exact_page_replaces_landing_and_reuses_page_guard(self):
-        @self.app.get("/equipment")
-        @page_login_required("ADMIN", "STUDENT")
-        def equipment_list():
-            return "器材查询模块"
+    def test_equipment_list_matches_json_for_student_and_admin(self):
+        @self.app.before_request
+        def reverse_unordered_reads():
+            get_db().execute("PRAGMA reverse_unordered_selects = ON")
 
+        with closing(connect(self.database)) as db:
+            db.execute("DELETE FROM equipment")
+            db.executemany(
+                "INSERT INTO equipment (id, name, description, created_at) VALUES (?, ?, ?, 0)",
+                [(32, "光谱仪", ""), (7, "探头 <便携>", "测量 & 校准")],
+            )
+        expected = [
+            {"id": 7, "name": "探头 <便携>", "description": "测量 & 校准", "status": "REGISTERED"},
+            {"id": 32, "name": "光谱仪", "description": "", "status": "REGISTERED"},
+        ]
+        for username in ("demo_student1", "demo_admin"):
+            with self.subTest(username=username):
+                client = self.app.test_client()
+                response, _ = self.login(client, username)
+                self.assertEqual(response.status_code, 303)
+                if username == "demo_admin":
+                    landing = client.get(response.location)
+                    self.assertIn('href="/equipment"', landing.get_data(as_text=True))
+                page = client.get("/equipment")
+                api = client.get("/api/equipment")
+                self.assertEqual(page.status_code, 200)
+                self.assertEqual(api.status_code, 200)
+                self.assertTrue(page.cache_control.no_store)
+                self.assertTrue(api.cache_control.no_store)
+                self.assertEqual(api.get_json(), {"data": {"items": expected}})
+                html = page.get_data(as_text=True)
+                self.assertLess(html.index("探头 &lt;便携&gt;"), html.index("光谱仪"))
+                self.assertIn("测量 &amp; 校准", html)
+                self.assertEqual(client.get("/unrelated").status_code, 404)
+
+    def test_empty_equipment_list_refreshes_after_insert(self):
+        with closing(connect(self.database)) as db:
+            db.execute("DELETE FROM equipment")
         client = self.app.test_client()
         response, _ = self.login(client, "demo_student1")
-        self.assertEqual(response.location, "/equipment")
-        page = client.get(response.location)
-        self.assertEqual(page.get_data(as_text=True), "器材查询模块")
-        self.assertTrue(page.cache_control.no_store)
-        self.assertEqual(client.get("/unrelated").status_code, 404)
+        self.assertEqual(response.status_code, 303)
+        api = client.get("/api/equipment")
+        self.assertEqual(api.status_code, 200)
+        self.assertEqual(api.get_json(), {"data": {"items": []}})
+        page = client.get("/equipment")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("暂无已登记器材", page.get_data(as_text=True))
+        with closing(connect(self.database)) as db:
+            db.execute(
+                "INSERT INTO equipment (id, name, description, created_at) VALUES (?, ?, ?, 0)",
+                (15, "新登记相机", ""),
+            )
+        api = client.get("/api/equipment")
+        self.assertEqual(api.get_json(), {"data": {"items": [
+            {"id": 15, "name": "新登记相机", "description": "", "status": "REGISTERED"},
+        ]}})
+        self.assertIn("新登记相机", client.get("/equipment").get_data(as_text=True))
+
+    def test_equipment_list_requires_a_current_user(self):
+        anonymous = self.app.test_client()
+        stale = self.app.test_client()
+        response, _ = self.login(stale, "demo_student1")
+        self.assertEqual(response.status_code, 303)
+        with closing(connect(self.database)) as db:
+            db.execute("DELETE FROM users WHERE username = ?", ("demo_student1",))
+
+        for client in (anonymous, stale):
+            response = client.get("/equipment")
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.location, "/login")
+            response = client.get("/api/equipment")
+            self.assertEqual(response.status_code, 401)
+            self.assertEqual(set(response.get_json()), {"error"})
+            self.assertEqual(response.get_json()["error"]["code"], "UNAUTHENTICATED")
+
+    def test_equipment_list_rejects_unsupported_database_role(self):
+        client = self.app.test_client()
+        response, _ = self.login(client, "demo_student1")
+        self.assertEqual(response.status_code, 303)
+        with closing(connect(self.database)) as db:
+            db.execute("PRAGMA ignore_check_constraints = ON")
+            db.execute("UPDATE users SET role = 'VISITOR' WHERE username = 'demo_student1'")
+
+        self.assertEqual(client.get("/equipment").status_code, 403)
+        response = client.get("/api/equipment")
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(set(response.get_json()), {"error"})
+        self.assertEqual(response.get_json()["error"]["code"], "FORBIDDEN")
+
+    def test_equipment_api_returns_json_for_unsupported_method(self):
+        response = self.app.test_client().post("/api/equipment")
+        self.assertEqual(response.status_code, 405)
+        self.assertIn("GET", response.allow)
+        self.assertTrue(response.cache_control.no_store)
+        self.assertEqual(set(response.get_json()), {"error"})
+        self.assertEqual(response.get_json()["error"]["code"], "METHOD_NOT_ALLOWED")

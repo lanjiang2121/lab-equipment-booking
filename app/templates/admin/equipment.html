@@ -2,7 +2,7 @@
 {% block title %}器材管理 · 课题组共享器材预约{% endblock %}
 {% block content %}
 <h1>器材管理</h1>
-<p><a href="{{ url_for('admin.booking_schedule_page', equipment_id=booking_equipment_id) }}">查看预约安排</a></p>
+<p><a href="{{ url_for('equipment.equipment_page') }}">查询器材</a> · <a href="{{ url_for('admin.booking_schedule_page', equipment_id=booking_equipment_id) }}">查看预约安排</a></p>
 <noscript><p>启用 JavaScript 后可以登记器材、开放和关闭时段。</p></noscript>
 <form id="equipment-form" method="post" action="{{ url_for('admin.register_equipment') }}">
     <label for="equipment-name">器材名称</label>

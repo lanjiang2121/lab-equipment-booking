@@ -55,6 +55,10 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。A 的器材列表可调用 `app.equipment.list_equipment(db)`，与管理员选择器读取相同记录。切换 SQLite 数据库文件后重新登录。
 
+## A 模块 · 查询器材
+
+学生登录后可在 `/equipment` 看到「样例相机」，管理员从 `/admin` 点击「查询器材」可打开同一列表。在同一登录会话访问 `GET /api/equipment` 可读取按 `id` 排序的 `data.items`。C 的器材选择器可使用 `app.equipment.list_equipment(db)`，传入同一请求的 SQLite 连接。
+
 ## B 模块 · 预约、取消与架构
 
 使用 Python 3.12 或以上版本，在仓库根目录执行以下命令。测试用临时数据库，会在测试中创建会话和样例数据。
