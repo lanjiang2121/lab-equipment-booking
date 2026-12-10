@@ -17,7 +17,7 @@ ERRORS = {
     "SLOT_OCCUPIED": (409, "时段已被预约"),
     "SLOT_ALREADY_CLOSED": (409, "时段已处于关闭状态"),
     "SLOT_HAS_ACTIVE_BOOKING": (409, "时段仍有有效预约"),
-    "SLOT_OVERLAP": (409, "时段与已开放时段重叠"),
+    "SLOT_OVERLAP": (409, "同一器材已有重叠时段"),
     "BOOKING_STATE_CONFLICT": (409, "预约状态已变化，请刷新"),
     "BOOKING_TIME_CONFLICT": (409, "已超过审批截止时间"),
     "BOOKING_IN_PROGRESS": (409, "使用时段内不能取消预约"),

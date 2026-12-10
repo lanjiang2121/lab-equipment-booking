@@ -39,7 +39,19 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 `init-db --demo` 添加 `demo_admin`、`demo_student1`、`demo_student2` 和一台样例相机。首次新增账号时，终端显示其随机生成的临时密码，数据库保存密码哈希。重复执行保留已有数据和密码。需要空库时，将 `BOOKING_DATABASE` 指向一个新文件，再运行 `init-db`。
 
-启动后访问 `http://127.0.0.1:5000/login`，用初始化时显示的样例账号及密码登录。管理员进入 `/admin`，学生进入 `/equipment`。A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。切换 SQLite 数据库文件后重新登录。
+启动后访问 `http://127.0.0.1:5000/login`，用初始化时显示的样例账号及密码登录。管理员进入 `/admin`，输入器材名称和选填描述后点击「登记器材」。成功后页面刷新，「已登记器材」会选中新器材。学生登录后进入 `/equipment`，器材查询由 A 的故事 1.4 接入。
+
+在 `/admin` 选择器材并点击「查看时段」，按北京时间填写未来的起止时间。开放成功后，在该器材的安排里查看新时段及占用。时段冲突按器材判断，允许首尾相接。管理员安排保留已关闭时段。已有数据库可以再次运行 `init-db`，补充时段与预约查询索引并保留数据。
+
+对没有待审批或已通过预约的开放时段，可在安排中点击「关闭时段」。关闭后保留时段和历史预约，学生无法再预约该时段。
+
+已安装 Node.js 时，可用 `node --test tests/admin-actions.test.js` 复验管理页的提交与刷新逻辑。
+
+点击「查看预约安排」进入 `/admin/bookings`。可以按器材、预约状态或两者组合筛选。管理员 API `GET /api/admin/bookings` 支持相同的 `equipment_id` 与 `status` 参数。
+
+在预约安排中，管理员可通过、驳回或取消待审批的预约，也可取消已通过的预约。提交后页面保留当前筛选并提示结果。处于使用时段的预约由服务端拒绝取消。
+
+A、C、D 新增页面时可复用 `app.auth.page_login_required` 和 `base.html`。同源 JSON 写请求使用该页面的 `meta[name=csrf-token]` 值作为 `X-CSRF-Token`。A 的器材列表可调用 `app.equipment.list_equipment(db)`，与管理员选择器读取相同记录。切换 SQLite 数据库文件后重新登录。
 
 ## A 模块 · 查询器材
 

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}器材管理 · 课题组共享器材预约{% endblock %}
+{% block content %}
+<h1>器材管理</h1>
+<p><a href="{{ url_for('equipment.equipment_page') }}">查询器材</a> · <a href="{{ url_for('admin.booking_schedule_page', equipment_id=booking_equipment_id) }}">查看预约安排</a></p>
+<noscript><p>启用 JavaScript 后可以登记器材、开放和关闭时段。</p></noscript>
+<form id="equipment-form" method="post" action="{{ url_for('admin.register_equipment') }}">
+    <label for="equipment-name">器材名称</label>
+    <input id="equipment-name" name="name" required>
+    <label for="equipment-description">器材描述（选填）</label>
+    <input id="equipment-description" name="description">
+    <button type="submit" data-admin-companion disabled>登记器材</button>
+    <p id="equipment-feedback" role="alert"></p>
+</form>
+<form method="get" action="{{ url_for('admin.dashboard') }}">
+    <label for="registered-equipment">已登记器材</label>
+    <select id="registered-equipment" name="equipment_id"{% if not equipment %} disabled{% endif %}>
+        {% if equipment and not selected %}<option value="" selected disabled>请选择器材</option>{% endif %}
+        {% for item in equipment %}
+        <option value="{{ item.id }}"{% if item.id == selected.id %} selected{% endif %}>{{ item.name }}（#{{ item.id }}）</option>
+        {% else %}
+        <option>暂无已登记器材</option>
+        {% endfor %}
+    </select>
+    {% if equipment %}<button type="submit" id="admin-action-filter-submit">查看时段</button>{% endif %}
+    {% if selection_unavailable %}<p role="alert">指定的器材不可用，请重新选择。</p>{% endif %}
+    <p id="equipment-switch-feedback" role="status" hidden>点击「查看时段」以切换器材。</p>
+</form>
+{% if selected %}
+<section>
+    <h2>{{ selected.name }}（#{{ selected.id }}）的时段</h2>
+    <fieldset id="slot-fields">
+        <form id="slot-form" method="post" action="{{ url_for('admin.open_equipment_slot', equipment_id=selected.id) }}">
+            <label for="slot-start">开始时间（北京时间）</label>
+            <input id="slot-start" name="starts_at" type="datetime-local" step="1" required>
+            <label for="slot-end">结束时间（北京时间）</label>
+            <input id="slot-end" name="ends_at" type="datetime-local" step="1" required>
+            <button type="submit" data-admin-companion disabled>开放时段</button>
+            <p id="slot-feedback" role="alert"></p>
+        </form>
+        <p id="admin-action-feedback" role="status" tabindex="-1"></p>
+        <a id="admin-action-reload" href="{{ request.full_path }}" hidden>重新加载时段安排</a>
+        <fieldset id="admin-action-results" style="border: 0; padding: 0; margin: 0; min-width: 0"
+                  data-entity-label="时段" data-login-url="{{ url_for('auth.login_page') }}" data-status-labels='{{ {"CLOSED": "已关闭"} | tojson }}'>
+            {% if slots %}
+            <div style="overflow-x: auto">
+                <table>
+                    <thead>
+                        <tr><th scope="col">开始</th><th scope="col">结束</th><th scope="col">状态</th><th scope="col">有效预约</th><th scope="col">操作</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                        {% set period = display_slot_period(slot.starts_at, slot.ends_at) %}
+                        <tr>
+                            <td><time datetime="{{ slot.starts_at }}">{{ period[0] }}</time></td>
+                            <td><time datetime="{{ slot.ends_at }}">{{ period[1] }}</time></td>
+                            <td>{{ '开放' if slot.status == 'OPEN' else '已关闭' }}</td>
+                            <td>{{ '有' if slot.has_active_booking else '无' }}</td>
+                            <td>
+                                {% if slot.status == 'OPEN' and not slot.has_active_booking %}
+                                <form method="post" data-action-id="{{ slot.id }}">
+                                    <button type="submit" formaction="{{ url_for('admin.close_slot_request', slot_id=slot.id) }}" aria-label="关闭时段 {{ slot.id }}" disabled>关闭时段</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p>该器材暂无时段。</p>
+            {% endif %}
+        </fieldset>
+    </fieldset>
+</section>
+<script src="{{ url_for('static', filename='admin-actions.js') }}" defer></script>
+{% endif %}
+<script>
+    const slotCloseControls = document.getElementById("admin-action-results");
+
+    function bindAdminForm(id, readPayload) {
+        const form = document.getElementById(id);
+        if (!form) {
+            return;
+        }
+        const feedback = form.querySelector('[role="alert"]');
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = false;
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (submitButton.disabled || slotCloseControls?.disabled) {
+                return;
+            }
+            submitButton.disabled = true;
+            if (slotCloseControls) {
+                slotCloseControls.disabled = true;
+            }
+            feedback.textContent = "";
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify(readPayload(new FormData(form))),
+                });
+                if (response.status === 401) {
+                    window.location.assign({{ url_for('auth.login_page') | tojson }});
+                    return;
+                }
+                if (response.status === 201) {
+                    window.location.assign(response.headers.get("Location"));
+                    return;
+                }
+                const result = await response.json();
+                feedback.textContent = result.error.message;
+            } catch {
+                feedback.textContent = "暂时无法确认操作结果，请刷新管理页。";
+            }
+            submitButton.disabled = false;
+            if (slotCloseControls) {
+                slotCloseControls.disabled = false;
+            }
+        });
+    }
+
+    bindAdminForm("equipment-form", (fields) => {
+        const payload = { name: fields.get("name") };
+        const description = fields.get("description");
+        if (description) {
+            payload.description = description;
+        }
+        return payload;
+    });
+
+    function beijingTime(value) {
+        return `${value.length === 16 ? `${value}:00` : value}+08:00`;
+    }
+
+    bindAdminForm("slot-form", (fields) => ({
+        starts_at: beijingTime(fields.get("starts_at")),
+        ends_at: beijingTime(fields.get("ends_at")),
+    }));
+
+    const equipmentPicker = document.getElementById("registered-equipment");
+    const slotFields = document.getElementById("slot-fields");
+    if (slotFields) {
+        const switchFeedback = document.getElementById("equipment-switch-feedback");
+        const displayedEquipment = equipmentPicker.querySelector("option[selected]").value;
+        const updateSlotFields = () => {
+            const switched = equipmentPicker.value !== displayedEquipment;
+            slotFields.disabled = switched;
+            switchFeedback.hidden = !switched;
+        };
+        equipmentPicker.addEventListener("change", updateSlotFields);
+        updateSlotFields();
+    }
+</script>
+{% endblock %}

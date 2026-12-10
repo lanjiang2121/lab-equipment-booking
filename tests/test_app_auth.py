@@ -7,6 +7,8 @@ from contextlib import closing
 from pathlib import Path
 
 from app import create_app
+from app.auth import page_login_required
+from app.equipment import list_equipment
 from booking.db import connect, get_db
 
 
@@ -60,6 +62,97 @@ class AppAuthTests(unittest.TestCase):
                 """,
                 (equipment_id, now + 3600, now + 7200, now),
             ).lastrowid
+
+    def test_admin_registers_equipment_and_can_select_the_same_id(self):
+        client = self.app.test_client()
+        login, _ = self.login(client, "demo_admin")
+        self.assertEqual(login.status_code, 303)
+        page = client.get(login.location)
+        token = re.search(r'<meta name="csrf-token" content="([^"]+)"', page.text).group(1)
+        self.assertIn('action="/api/admin/equipment"', page.text)
+
+        response = client.post(
+            "/api/admin/equipment",
+            json={"name": "  视频采集卡  "},
+            headers={"X-CSRF-Token": token},
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.cache_control.no_store)
+        item = response.get_json()["data"]
+        self.assertEqual(item, {
+            "id": item["id"], "name": "视频采集卡", "description": "", "status": "REGISTERED",
+        })
+        self.assertEqual(response.location, f"/admin?equipment_id={item['id']}")
+        page = client.get(response.location)
+        self.assertIn(
+            f'<option value="{item["id"]}" selected>视频采集卡（#{item["id"]}）</option>', page.text,
+        )
+        with closing(connect(self.database)) as db:
+            self.assertEqual(list_equipment(db)[-1], item)
+            self.assertIs(type(db.execute(
+                "SELECT created_at FROM equipment WHERE id = ?", (item["id"],)
+            ).fetchone()[0]), int)
+
+    def test_admin_registration_rejects_invalid_fields_without_writing(self):
+        client = self.app.test_client()
+        self.login(client, "demo_admin")
+        with client.session_transaction() as session:
+            token = session["csrf_token"]
+        with closing(connect(self.database)) as db:
+            before = list_equipment(db)
+            for payload in (
+                {}, {"name": " \t\u3000"}, {"name": 5},
+                {"name": "相机", "description": None}, {"name": "相机", "status": "REGISTERED"},
+                {"name": "\ud800"}, {"name": "\u0000"},
+            ):
+                with self.subTest(payload=payload):
+                    response = client.post(
+                        "/api/admin/equipment", json=payload, headers={"X-CSRF-Token": token},
+                    )
+                    self.assertEqual(response.status_code, 422)
+                    self.assertEqual(response.get_json()["error"]["code"], "VALIDATION_ERROR")
+            self.assertEqual(list_equipment(db), before)
+
+    def test_admin_registration_location_keeps_the_exact_id_for_duplicate_names(self):
+        previous_id = 2**53
+        with closing(connect(self.database)) as db:
+            db.execute(
+                "INSERT INTO equipment (id, name, created_at) VALUES (?, '采集卡', unixepoch())",
+                (previous_id,),
+            )
+
+        client = self.app.test_client()
+        self.login(client, "demo_admin")
+        with client.session_transaction() as session:
+            token = session["csrf_token"]
+        response = client.post(
+            "/api/admin/equipment", json={"name": "采集卡"}, headers={"X-CSRF-Token": token},
+        )
+        new_id = previous_id + 1
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.location, f"/admin?equipment_id={new_id}")
+        page = client.get(response.location)
+        self.assertIn(f'<option value="{previous_id}">采集卡（#{previous_id}）</option>', page.text)
+        self.assertIn(f'<option value="{new_id}" selected>采集卡（#{new_id}）</option>', page.text)
+
+    def test_admin_registration_applies_login_role_and_csrf_checks(self):
+        client = self.app.test_client()
+        payload = {"name": "采集卡"}
+        with closing(connect(self.database)) as db:
+            before = list_equipment(db)
+            for username, status, code in (
+                (None, 401, "UNAUTHENTICATED"),
+                ("demo_student1", 403, "FORBIDDEN"),
+                ("demo_admin", 403, "CSRF_INVALID"),
+            ):
+                with self.subTest(username=username):
+                    if username:
+                        self.login(client, username)
+                    response = client.post("/api/admin/equipment", json=payload)
+                    self.assertEqual(response.status_code, status)
+                    self.assertTrue(response.cache_control.no_store)
+                    self.assertEqual(response.get_json()["error"]["code"], code)
+            self.assertEqual(list_equipment(db), before)
 
     def test_real_credentials_rotate_session_and_route_by_database_role(self):
         for username, path in (("demo_admin", "/admin"), ("demo_student1", "/equipment")):

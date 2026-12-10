@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS slots (
     created_at INTEGER NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS ix_slots_equipment_start ON slots(equipment_id, starts_at);
+
 CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slot_id INTEGER NOT NULL REFERENCES slots(id),
@@ -33,3 +35,5 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_bookings_active_slot ON bookings(slot_id)
 WHERE status IN ('PENDING', 'APPROVED');
+
+CREATE INDEX IF NOT EXISTS ix_bookings_slot_status ON bookings(slot_id, status);
