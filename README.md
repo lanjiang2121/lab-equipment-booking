@@ -108,4 +108,4 @@ node --test tests/admin-actions.test.js
   - [`decision-log.md`](decision-log.md)：24 条五要素决策记录，其中 19 条否决或实质修改了 AI 建议。
   - `_bmad-output/implementation-artifacts/spec-3-*.md`：每条故事的意图、验收断言、代码位置与验证命令。
   - [`acceptance-record-v1.md`](_bmad-output/implementation-artifacts/acceptance-record-v1.md)：NFR-01 权限与 NFR-02 状态一致性的逐场景证据，标注被测提交号。
-- **演示录屏**：约 10 分钟，上传后在此链接。
+- **演示录屏**：[共享器材预约演示](demo/lab-equipment-demo.mp4)，9 分 45 秒。画面来自本地样例库的实际浏览器操作与 GitHub 产物讲解，使用 Windows 中文合成配音。录制时 PR #13 仍在评审。

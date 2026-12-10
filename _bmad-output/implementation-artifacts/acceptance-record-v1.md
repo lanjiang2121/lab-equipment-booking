@@ -98,7 +98,7 @@ PR #13 的组长评审覆盖 `d5d9faf`。随后本地整合当时的 `main`（`8
 | 检查 | 结果 |
 | --- | --- |
 | `python -m pytest tests --ignore=tests/browser -q` | 120 项通过，98 个子断言通过 |
-| `tests/browser` | 8 项通过，3 个子断言通过。A 和 D 用例均使用本机安装的 Google Chrome。D 的测试入口仅在本次运行进程内指定 `channel="chrome"`，仓库测试文件未变。 |
+| `tests/browser` | 8 项通过，3 个子断言通过。先用本机 Chrome 运行两套用例，待浏览器依赖下载完成后，再按默认浏览器配置重跑。两次结果相同，应用与测试代码一致。 |
 | `node --test tests/admin-actions.test.js` | 3 项通过 |
 | 干净克隆、`init-db --demo`、本地 HTTP 服务 | 首页 200，学生登录 303 至器材页，「我的预约」200，学生访问管理员预约 API 返回 403 `FORBIDDEN`。 |
 
