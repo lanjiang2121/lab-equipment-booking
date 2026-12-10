@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}操作受限 · 课题组共享器材预约{% endblock %}
+{% block content %}
+<h1>无法继续操作</h1>
+<p role="alert">{{ message }}</p>
+<a href="{{ url_for('auth.login_page') }}">返回登录页</a>
+{% endblock %}
