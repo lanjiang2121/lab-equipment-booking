@@ -83,7 +83,7 @@ HTTP 实测（服务日志为原始记录）：
 | `uv run --with flask --with pytest --with playwright python -m pytest tests/browser/test_me_bookings_browser.py -q` | 3 passed | 9.72s |
 | 干净克隆 + `init-db --demo` + `flask --app app run` | 启动成功；`GET /` 200 `{"data":{"status":"ok"}}`、`/login` 200、登录 303、`/me/bookings` 200、学生访问管理入口 403 | — |
 
-本文所有数字以 `764bf1b` 为准。该提交把 `main`（含 #7～#12）合入本分支后重跑，用例数由 118 增至 119（main 带来的新增用例）。更早的 `0b04c9f`、`1f9c665` 记录均作废。
+本文所有数字以 `764bf1b` 为准（该提交含全部代码与用例）。记录自身的后续文档提交不改变应用行为，因此未重跑；如评审要求严格到文档提交，可在 PR 头上再跑一次本节命令。此外，该提交已把 `main`（#7～#12）合入本分支，用例数由 118 增至 119。更早的 `0b04c9f`、`1f9c665` 记录均作废。
 
 ## 5. 遗留与限制
 
