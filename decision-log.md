@@ -199,3 +199,7 @@
 - **判断**：不采纳。依据：`requirements.txt` 只含 Flask 与 Jinja2，评审者不一定装了浏览器；让默认回归依赖 150MB 的浏览器下载，会把“拉下代码就能跑”的底线抬高。
 - **结果**：新增 `requirements-dev.txt`（`-r requirements.txt` + `pytest` + `playwright==1.65.3`），常规回归保持 `--ignore=tests/browser`，浏览器用例用带 `--with playwright` 的命令单独跑。
 - **验证**：常规回归 118 passed、96 subtests；浏览器用例 3 passed；两条命令均已写入 `spec-3-3` 与验收记录。
+
+## B 模块分工的原始记录
+
+B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口，D 用同一套入口验证状态和占用。分工备选与 B 的 25 项模块回归保留在 [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) 和[原始分工决定](decision.md)。正式路由的后续结果见[首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md)。

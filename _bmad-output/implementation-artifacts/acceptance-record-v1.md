@@ -90,3 +90,16 @@ HTTP 实测（服务日志为原始记录）：
 1. 浏览器级走查已用 Playwright 自带 chromium 完成（`tests/browser/test_me_bookings_browser.py`，3 passed）：提交、取消、他人重约、过期页面 409 均已验证。A 的 `tests/browser` 用例硬编码 `channel="chrome"`，本机未装 Google Chrome，`playwright install chrome` 因缺少管理员权限失败，故 A 的 5 个浏览器用例未能执行。
 2. 本记录基于 `d/integration-3-3`（`764bf1b`，已将 #7～#12 合入）重跑；若 `main` 继续前进，需在最新 `main` 上再跑一次并更新被测提交号。
 3. 3.6 断言 2 的页面 403 只断言语义（权限文案、无预约数据），未锁定 C 的具体文案，避免为他人页面写死字符串。
+
+## 6. 组长交叉复验（2026-12-10）
+
+PR #13 的组长评审覆盖 `d5d9faf`。随后本地整合当时的 `main`（`8581246`）与该 PR，在 `1500bd4` 上再次运行。以下为 Windows、Python 3.12 的结果。
+
+| 检查 | 结果 |
+| --- | --- |
+| `python -m pytest tests --ignore=tests/browser -q` | 120 项通过，98 个子断言通过 |
+| `tests/browser` | 8 项通过，3 个子断言通过。A 和 D 用例均使用本机安装的 Google Chrome。D 的测试入口仅在本次运行进程内指定 `channel="chrome"`，仓库测试文件未变。 |
+| `node --test tests/admin-actions.test.js` | 3 项通过 |
+| 干净克隆、`init-db --demo`、本地 HTTP 服务 | 首页 200，学生登录 303 至器材页，「我的预约」200，学生访问管理员预约 API 返回 403 `FORBIDDEN`。 |
+
+[组长在 PR #13 的复核记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6278942984)

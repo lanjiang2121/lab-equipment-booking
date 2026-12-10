@@ -16,7 +16,7 @@ updated: 2026-12-04
 
 ## 概览
 
-已确认的规划包含 **3 个史诗、20 个故事、14 个首次联调必需项**。每条故事设一位主责，依赖以故事编号标注。**★** 表示首次联调必需，包含首次联调所用的现有 B 模块能力。四模块首次联调和首版整站验收均为**待验证**。
+已确认的规划包含 **3 个史诗、20 个故事、14 个首次联调必需项**。每条故事设一位主责，依赖以故事编号标注。**★** 表示首次联调必需，包含首次联调所用的现有 B 模块能力。最新故事状态以冲刺状态为准。四模块联调结果按被测提交查看首版验收记录。
 
 [冲刺计划与就绪检查](sprint-plan.md)记录实施顺序、PRD 验收追踪和实验 A 候选。[冲刺状态](../implementation-artifacts/sprint-status.yaml)用于更新实施进度。
 
@@ -27,7 +27,7 @@ updated: 2026-12-04
 
 ## 需求与架构基线
 
-依据 `main` 的合并提交 `f47503f`。页面时间暂按 `Asia/Shanghai` 展示，预约和通过审批以时段开始时刻为截止点，作为本轮联调口径。API 采用带时区、秒精度的 RFC 3339 时间，返回 UTC `Z`，数据库保存 UTC 整数秒。 [定稿 PRD](prds/prd-BMAD-2026-12-03/prd.md) · [架构](architecture/booking/architecture.md) · [架构决策](architecture/booking/ARCHITECTURE-SPINE.md) · [接口契约](architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](../project-context.md)
+依据 `main` 的合并提交 `f47503f`。页面时间按北京时间（UTC+08:00）展示，预约和通过审批以时段开始时刻为截止点，作为本轮联调口径。API 采用带时区、秒精度的 RFC 3339 时间，返回 UTC `Z`，数据库保存 UTC 整数秒。 [定稿 PRD](prds/prd-BMAD-2026-12-03/prd.md) · [架构](architecture/booking/architecture.md) · [架构决策](architecture/booking/ARCHITECTURE-SPINE.md) · [接口契约](architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](../project-context.md)
 
 ### 功能需求覆盖
 
@@ -63,7 +63,7 @@ updated: 2026-12-04
 
 ## 模块测试与整站验证记录
 
-2026-12-04，在 `BMAD-sprint` 的基线 `f47503f` 上复跑 `uv run --no-project --python 3.12 --with-requirements requirements.txt python -B -m unittest discover -s tests -v`。环境为 Python 3.12.2、SQLite 3.43.1、Flask 3.1.3，**24 项测试全部通过**。测试直接调用 B 的学生写接口，通过临时文件库和 Flask 测试会话核对并发及数据库终态。管理员路由使用测试替身，B 的共享审批、驳回和管理员取消服务通过替身验证。正式管理入口、实际登录及 A/C/D 三端页面由 D 在四模块联调和整站验收中验证，当前均为**待验证**。 [B 模块说明](../../booking/README.md) · [模块测试](../../tests/test_booking.py) · [测试库结构](../../tests/schema.sql)
+2026-12-04，在 `BMAD-sprint` 的基线 `f47503f` 上复跑 `uv run --no-project --python 3.12 --with-requirements requirements.txt python -B -m unittest discover -s tests -v`。环境为 Python 3.12.2、SQLite 3.43.1、Flask 3.1.3，**24 项测试全部通过**。测试直接调用 B 的学生写接口，通过临时文件库和 Flask 测试会话核对并发及数据库终态。管理员路由使用测试替身，B 的共享审批、驳回和管理员取消服务通过替身验证。正式管理入口、实际登录及 A/C/D 三端页面的后续验证见[首版验收记录](../implementation-artifacts/acceptance-record-v1.md)。 [B 模块说明](../../booking/README.md) · [模块测试](../../tests/test_booking.py) · [测试库结构](../../tests/schema.sql)
 
 ## 史诗一览
 
@@ -120,7 +120,7 @@ updated: 2026-12-04
 **验收断言**
 
 1. 给定管理员和学生的有效凭据和表单 CSRF 令牌，分别登录时，响应均为 `303`，分别跳转 `/admin` 与 `/equipment`。登录清除原会话数据，写入当前用户 ID 并轮换 CSRF 令牌。已登录页面的 `meta[name=csrf-token]` 提供新令牌。使用错误凭据返回 `401`。
-2. 给定已登录会话，用有效表单令牌退出时清除会话并以 `303` 跳转 `/login`。随后访问受保护页面跳转 `/login`，访问受保护 API 返回 `401 UNAUTHENTICATED`。
+2. 给定已登录会话，用有效表单令牌退出时清除会话并以 `303` 跳转 `/login`。随后访问受保护页面返回 `302` 跳转至 `/login`，访问受保护 API 返回 `401 UNAUTHENTICATED`。
 3. 给定已登录的正确角色及错误 CSRF 令牌，发起受保护写请求时，返回 `403 CSRF_INVALID`，状态快照与请求前相同。
 
 ### Story 1.4: ★ 查询器材列表
