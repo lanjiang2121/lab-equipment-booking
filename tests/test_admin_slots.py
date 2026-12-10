@@ -1,4 +1,4 @@
-"""在正式 Flask 应用和临时 SQLite 库上验证 1.6。"""
+"""在正式 Flask 应用和临时 SQLite 库上验证时段管理。"""
 
 import tempfile
 import unittest
@@ -6,7 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Event
+
+from flask import session
 
 from app import create_app
 from booking.db import connect, get_db
@@ -33,13 +35,17 @@ class AdminSlotTests(unittest.TestCase):
             """)
 
         self.trace = None
+        self.now = NOW
+        self.on_connection = None
 
         @self.app.before_request
         def set_clock():
             db = get_db()
-            db.create_function("unixepoch", 0, lambda: NOW)
+            db.create_function("unixepoch", 0, lambda: self.now)
             if self.trace is not None:
                 db.set_trace_callback(self.trace.append)
+            if self.on_connection is not None:
+                self.on_connection(db, session.get("user_id"))
 
     def client(self, actor=1):
         client = self.app.test_client()
@@ -50,6 +56,20 @@ class AdminSlotTests(unittest.TestCase):
 
     def open(self, equipment=1, payload=WINDOW):
         return self.client().post(f"/api/admin/equipment/{equipment}/slots", json=payload, headers=TOKEN)
+
+    def close(self, slot_id, actor=1, payload=None, headers=TOKEN):
+        return self.client(actor).post(
+            f"{SCHEDULE}/{slot_id}/close", json={} if payload is None else payload, headers=headers,
+        )
+
+    def submit(self, slot_id):
+        return self.client(2).post("/api/bookings", json={"slot_id": slot_id}, headers=TOKEN)
+
+    def schedule_snapshot(self):
+        with closing(connect(self.db_path)) as db:
+            slots = [tuple(row) for row in db.execute("SELECT * FROM slots ORDER BY id")]
+            bookings = [tuple(row) for row in db.execute("SELECT * FROM bookings ORDER BY id")]
+        return slots, bookings
 
     def assert_error(self, response, status, code):
         self.assertEqual(response.status_code, status)
@@ -204,3 +224,131 @@ class AdminSlotTests(unittest.TestCase):
         self.assertCountEqual([response.status_code for response in responses], [201, 409])
         self.assert_error(next(response for response in responses if response.status_code == 409), 409, "SLOT_OVERLAP")
         self.assertEqual(len(self.client().get(SCHEDULE).json["data"]["items"]), 1)
+
+    def test_close_keeps_slot_and_cancelled_or_rejected_history(self):
+        unused = self.open().json["data"]["id"]
+        used = self.open(equipment=2).json["data"]["id"]
+        student = self.client(2)
+        cancelled = self.submit(used).json["data"]["id"]
+        self.assertEqual(student.post(f"/api/bookings/{cancelled}/cancel", json={}, headers=TOKEN).status_code, 200)
+        rejected = self.submit(used).json["data"]["id"]
+        admin = self.client()
+        self.assertEqual(admin.post(f"/api/admin/bookings/{rejected}/reject", json={}, headers=TOKEN).status_code, 200)
+        slots_before, history_before = self.schedule_snapshot()
+
+        for equipment_id, slot_id in ((1, unused), (2, used)):
+            with self.subTest(slot_id=slot_id):
+                url = f"{SCHEDULE}/{slot_id}/close"
+                self.assertIn(f'formaction="{url}"', admin.get(f"/admin?equipment_id={equipment_id}").text)
+                closed = self.close(slot_id)
+                self.assertEqual(closed.status_code, 200)
+                self.assertTrue(closed.cache_control.no_store)
+                self.assertEqual(closed.json, {"data": {"id": slot_id, "status": "CLOSED"}})
+                slot = admin.get(SCHEDULE, query_string={"equipment_id": equipment_id}).json["data"]["items"][0]
+                self.assertEqual((slot["id"], slot["status"], slot["has_active_booking"]), (slot_id, "CLOSED", False))
+                page = admin.get(f"/admin?equipment_id={equipment_id}")
+                self.assertIn("<td>已关闭</td>", page.text)
+                self.assertNotIn(f'formaction="{url}"', page.text)
+                self.assert_error(self.submit(slot_id), 409, "SLOT_CLOSED")
+
+        slots_after, history_after = self.schedule_snapshot()
+        self.assertEqual(history_after, history_before)
+        self.assertEqual(slots_after, [row[:4] + ("CLOSED", row[5]) for row in slots_before])
+
+    def test_active_bookings_prevent_closure_even_at_slot_end(self):
+        admin = self.client()
+        pending_slot = self.open().json["data"]["id"]
+        approved_slot = self.open(equipment=2).json["data"]["id"]
+        self.assertEqual(self.submit(pending_slot).status_code, 201)
+        approved = self.submit(approved_slot).json["data"]["id"]
+        self.assertEqual(admin.post(f"/api/admin/bookings/{approved}/approve", json={}, headers=TOKEN).status_code, 200)
+        before = self.schedule_snapshot()
+        for now in (NOW, NOW + 7200):
+            self.now = now
+            for equipment_id, slot_id in ((1, pending_slot), (2, approved_slot)):
+                with self.subTest(now=now, slot_id=slot_id):
+                    self.assert_error(self.close(slot_id), 409, "SLOT_HAS_ACTIVE_BOOKING")
+                    html = admin.get(f"/admin?equipment_id={equipment_id}").text
+                    self.assertNotIn(f'formaction="{SCHEDULE}/{slot_id}/close"', html)
+                    self.assertEqual(self.schedule_snapshot(), before)
+
+    def test_close_validates_role_request_and_slot_without_writing(self):
+        slot_id = self.open().json["data"]["id"]
+        before = self.schedule_snapshot()
+        for actor, target, payload, headers, status, code in (
+            (None, "invalid", {"extra": 1}, {}, 401, "UNAUTHENTICATED"),
+            (2, "invalid", {"extra": 1}, {}, 403, "FORBIDDEN"),
+            (1, slot_id, {}, {}, 403, "CSRF_INVALID"),
+            (1, slot_id, {"extra": 1}, TOKEN, 422, "VALIDATION_ERROR"),
+            (1, "invalid", {}, TOKEN, 422, "VALIDATION_ERROR"),
+            (1, 999, {}, TOKEN, 404, "NOT_FOUND"),
+        ):
+            with self.subTest(code=code):
+                self.assert_error(self.close(target, actor=actor, payload=payload, headers=headers), status, code)
+                self.assertEqual(self.schedule_snapshot(), before)
+
+    def test_close_lock_covers_status_occupancy_and_update_in_order(self):
+        slot_id = self.open().json["data"]["id"]
+        self.trace = []
+        self.assertEqual(self.close(slot_id).status_code, 200)
+        sql = [" ".join(statement.upper().split()) for statement in self.trace]
+        start = sql.index("BEGIN IMMEDIATE")
+        read_status = next(i for i, query in enumerate(sql) if query.startswith("SELECT STATUS FROM SLOTS"))
+        check_active = next(i for i, query in enumerate(sql) if query.startswith("SELECT 1 FROM BOOKINGS"))
+        update = next(i for i, query in enumerate(sql) if query.startswith("UPDATE SLOTS"))
+        self.assertLess(start, read_status)
+        self.assertLess(read_status, check_active)
+        self.assertLess(check_active, update)
+        self.assertLess(update, sql.index("COMMIT"))
+        self.trace.clear()
+        before = self.schedule_snapshot()
+        self.assert_error(self.close(slot_id), 409, "SLOT_ALREADY_CLOSED")
+        self.assertFalse(any("FROM BOOKINGS" in sql.upper() for sql in self.trace))
+        self.assertEqual(self.schedule_snapshot(), before)
+
+    def test_close_and_submit_race_in_both_write_lock_orders(self):
+        for leader in (1, 2):
+            with self.subTest(first_writer=leader):
+                slot_id = self.open(equipment=leader).json["data"]["id"]
+                leader_locked, follower_entering = Event(), Event()
+
+                def coordinate(db, actor):
+                    if actor == leader:
+                        def clock_with_lock():
+                            leader_locked.set()
+                            if not follower_entering.wait(5):
+                                raise RuntimeError("后到请求未尝试取得写锁")
+                            return self.now
+
+                        db.create_function("unixepoch", 0, clock_with_lock)
+                    else:
+                        def observe(sql):
+                            if sql == "BEGIN IMMEDIATE":
+                                follower_entering.set()
+
+                        db.set_trace_callback(observe)
+
+                self.on_connection = coordinate
+                actions = {1: self.close, 2: self.submit}
+                try:
+                    with ThreadPoolExecutor(max_workers=2) as workers:
+                        first = workers.submit(actions[leader], slot_id)
+                        self.assertTrue(leader_locked.wait(5))
+                        second = workers.submit(actions[3 - leader], slot_id)
+                        winner, loser = first.result(timeout=10), second.result(timeout=10)
+                finally:
+                    self.on_connection = None
+
+                rows = self.client().get(SCHEDULE, query_string={"equipment_id": leader}).json["data"]["items"]
+                _, bookings = self.schedule_snapshot()
+                statuses = [row[3] for row in bookings if row[1] == slot_id]
+                if leader == 1:
+                    self.assertEqual(winner.json, {"data": {"id": slot_id, "status": "CLOSED"}})
+                    self.assertEqual(winner.status_code, 200)
+                    self.assert_error(loser, 409, "SLOT_CLOSED")
+                    self.assertEqual((rows[0]["status"], rows[0]["has_active_booking"], statuses), ("CLOSED", False, []))
+                else:
+                    self.assertEqual(winner.status_code, 201)
+                    self.assertEqual(winner.json["data"]["status"], "PENDING")
+                    self.assert_error(loser, 409, "SLOT_HAS_ACTIVE_BOOKING")
+                    self.assertEqual((rows[0]["status"], rows[0]["has_active_booking"], statuses), ("OPEN", True, ["PENDING"]))

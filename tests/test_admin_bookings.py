@@ -201,7 +201,7 @@ class AdminBookingScheduleTests(unittest.TestCase):
         page = self.client().get(PAGE)
         actions = re.findall(r'formaction="/api/admin/bookings/(\d+)/(\w+)"', page.text)
         self.assertEqual(actions, [("51", "approve"), ("51", "reject"), ("51", "cancel"), ("52", "cancel")])
-        self.assertIn('src="/static/admin-bookings.js"', page.text)
+        self.assertIn('src="/static/admin-actions.js"', page.text)
 
     def test_action_rejections_leave_bookings_and_slots_unchanged(self):
         admin = self.client()

@@ -17,7 +17,7 @@ from booking.service import approve_booking, cancel_admin_booking, reject_bookin
 from .admin_bookings import BOOKING_STATUS_LABELS, list_booking_schedule
 from .auth import forbidden, page_login_required
 from .equipment import list_equipment
-from .slots import display_slot_period, list_slot_schedule, open_slot, parse_slot_time
+from .slots import close_slot, display_slot_period, list_slot_schedule, open_slot, parse_slot_time
 
 
 bp = Blueprint("admin", __name__)
@@ -108,6 +108,18 @@ def open_equipment_slot(db, actor, payload, equipment_id):
     return slot
 
 
+def _action_id(payload, raw_id):
+    if payload:
+        raise BookingError("VALIDATION_ERROR")
+    return path_id(raw_id)
+
+
+@bp.post("/api/admin/slots/<slot_id>/close")
+@json_write("ADMIN")
+def close_slot_request(db, actor, payload, slot_id):
+    return close_slot(db, actor, _action_id(payload, slot_id))
+
+
 def _admin_json_items(view):
     @wraps(view)
     def endpoint():
@@ -177,28 +189,22 @@ def booking_schedule_api(db):
     return list_booking_schedule(db, equipment_id, status)
 
 
-def _booking_action_id(payload, booking_id):
-    if payload:
-        raise BookingError("VALIDATION_ERROR")
-    return path_id(booking_id)
-
-
 @bp.post("/api/admin/bookings/<booking_id>/approve")
 @json_write("ADMIN")
 def approve_booking_request(db, actor, payload, booking_id):
-    return approve_booking(db, actor, _booking_action_id(payload, booking_id))
+    return approve_booking(db, actor, _action_id(payload, booking_id))
 
 
 @bp.post("/api/admin/bookings/<booking_id>/reject")
 @json_write("ADMIN")
 def reject_booking_request(db, actor, payload, booking_id):
-    return reject_booking(db, actor, _booking_action_id(payload, booking_id))
+    return reject_booking(db, actor, _action_id(payload, booking_id))
 
 
 @bp.post("/api/admin/bookings/<booking_id>/cancel")
 @json_write("ADMIN")
 def cancel_booking_request(db, actor, payload, booking_id):
-    return cancel_admin_booking(db, actor, _booking_action_id(payload, booking_id))
+    return cancel_admin_booking(db, actor, _action_id(payload, booking_id))
 
 
 @bp.get("/admin/bookings")
