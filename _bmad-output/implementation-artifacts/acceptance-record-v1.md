@@ -1,8 +1,8 @@
 # 首版验收记录
 
-- **验收日期**：2026-12-09
-- **验收范围**：Epic 3 故事 3.6（NFR-01 权限、NFR-02 状态一致性）
-- **被测提交**：`1f9c665`（`d/integration-3-3`，含 3.1～3.4 的实现与用例）
+- **验收日期**：2026-12-10（复跑）
+- **验收范围**：Epic 3 故事 3.6（NFR-01 权限、NFR-02 状态一致性），覆盖 3.1～3.6 全部实现
+- **被测提交**：`0b04c9f`（`d/integration-3-3`，含 3.1～3.6 实现、验收用例与浏览器用例）
 - **验收人**：D（我的预约、测试与实验）
 
 ## 1. 环境与启动
@@ -14,7 +14,7 @@
 | Flask / Jinja2 | 3.1.3 / 3.1.6（`pip install -r requirements.txt`，清华镜像） |
 | 数据库 | `instance/booking.sqlite3`（`init-db --demo` 新建） |
 | 服务地址 | `http://127.0.0.1:5057`（`flask --app app run --port 5057`） |
-| 克隆方式 | `git clone` 本地仓库到独立目录，HEAD = `1f9c665` |
+| 克隆方式 | `git clone` 本地仓库到独立目录，HEAD = `0b04c9f` |
 
 启动按 README 的 C 模块流程执行，`init-db --demo` 输出：
 
@@ -73,9 +73,20 @@ HTTP 实测（服务日志为原始记录）：
 | 并发（3.5） | `tests/test_acceptance_concurrency.py` | 6 | 全通过 |
 | 权限（3.6） | `tests/test_acceptance_permissions.py` | 4（8 subtests） | 全通过 |
 | 回归 | `pytest tests --ignore=tests/browser` | 118 用例 / 96 subtests | 全通过 |
+| 浏览器 | `tests/browser/test_me_bookings_browser.py` | 3 | 全通过 |
+
+## 4.1 复跑记录（`0b04c9f`，2026-12-10）
+
+| 命令 | 结果 | 耗时 |
+| --- | --- | --- |
+| `uv run --with flask --with pytest python -m pytest tests --ignore=tests/browser -q` | 118 passed，96 subtests passed | 111.89s |
+| `uv run --with flask --with pytest --with playwright python -m pytest tests/browser/test_me_bookings_browser.py -q` | 3 passed | 12.91s |
+| 干净克隆 + `init-db --demo` + `flask --app app run --port 5058` | 启动成功；`GET /` 200 `{"data":{"status":"ok"}}`、`/login` 200、登录 303、`/me/bookings` 200、学生访问管理入口 403 | — |
+
+本节与第 2、3 节的表格均以 `0b04c9f` 为准；此前基于 `1f9c665` 的记录已作废，对应结论在新提交上重跑后不变。
 
 ## 5. 遗留与限制
 
 1. 浏览器级走查已用 Playwright 自带 chromium 完成（`tests/browser/test_me_bookings_browser.py`，3 passed）：提交、取消、他人重约、过期页面 409 均已验证。A 的 `tests/browser` 用例硬编码 `channel="chrome"`，本机未装 Google Chrome，`playwright install chrome` 因缺少管理员权限失败，故 A 的 5 个浏览器用例未能执行。
-2. 本记录基于 `d/integration-3-3` 的本地合并结果；A、C 的 PR 合并进 `main` 后需在 `main` 上重跑本节全部用例。
+2. 本记录基于 `d/integration-3-3`（`0b04c9f`）的本地合并结果；A、C 的 PR 合并进 `main` 后需在 `main` 上重跑本节全部用例，并再次更新被测提交号。
 3. 3.6 断言 2 的页面 403 只断言语义（权限文案、无预约数据），未锁定 C 的具体文案，避免为他人页面写死字符串。

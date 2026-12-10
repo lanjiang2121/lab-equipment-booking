@@ -71,3 +71,17 @@ python -m venv .venv
 - [B 模块接入与测试](booking/README.md)列出学生接口、共享查询和 C 可复用的状态服务。
 - [架构决策与联调](<_bmad-output/planning-artifacts/architecture/booking/architecture.md>)收录七条决策的备选、取舍及验收依据。[接口约定](<_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md>)给出四方字段、错误码及并发结果。
 - [项目规约](_bmad-output/project-context.md)列出可检查的实现规则。驳回、历史和时段重叠按定稿 PRD 执行。联调采用开始时刻截止预约及通过审批，页面显示时区待联调确认。
+
+## AI 使用声明与模型版本
+
+本仓库按 BMad Method 6.12.4 的流程产出规划与实施文档，AI 参与范围、模型版本和复核方式如下。
+
+- **工具链**：BMad Method 6.12.4，技能安装于 `.agents/skills`（`--tools codex`），产物统一写入 `_bmad-output/`。
+- **模型版本**：SCNet-Max（通过 SCNet 客户端运行）。
+- **AI 参与的环节**：故事拆分与验收条件起草、实现方案对比、测试用例生成、评审意见整理、验收记录初稿。
+- **人工把关**：状态机语义、错误码、页面文案与合并冲突由对应模块成员逐条复核；任何 AI 生成的用例必须在本机跑通、结果写入提交后才计入验收。
+- **可追溯的记录**：
+  - [`decision-log.md`](decision-log.md)：24 条五要素决策记录，其中 19 条否决或实质修改了 AI 建议。
+  - `_bmad-output/implementation-artifacts/spec-3-*.md`：每条故事的意图、验收断言、代码位置与验证命令。
+  - [`acceptance-record-v1.md`](_bmad-output/implementation-artifacts/acceptance-record-v1.md)：NFR-01 权限与 NFR-02 状态一致性的逐场景证据，标注被测提交号。
+- **演示录屏**：约 10 分钟的启动与必测场景录屏见课程提交材料（仓库不存放视频文件）。
