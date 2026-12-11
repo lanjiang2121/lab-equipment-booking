@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | A／组长 · 本轮实验 B | OpenAI Codex，本次会话配置为 `gpt-6.2-sol` | 本页摘录、[提案 CR-B01](../planning-artifacts/sprint-change-proposal-2026-12-11.md)和[故事 2.8 复验](spec-2-8-pending-booking-shortcut.md) |
 | A／组长 · 早期规划及 A 模块 | 已知使用 Codex。历史模型由该会话记录或成员确认 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [PRD 工作流记录](../planning-artifacts/prds/prd-BMAD-2026-12-03/.memlog.md) · [A 模块 PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) |
-| B · 架构与预约 | 具体工具、模型待 B 核实 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [B 架构与预约 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) |
+| B · 架构、预约回归与交叉评审 | OpenAI Codex，通过 BMAD 架构、实现与代码评审工作流，使用 GitHub 插件核对仓库。下文所摘的方案 A 确认及 12 月 11 日 B 方评审会话配置为 `gpt-6.2-sol`。更早架构回合的精确模型版本待核实。 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [B 架构与预约 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [B 决策与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [B 联调修复 PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C · 宿主与管理端 | 具体工具、模型待 C 核实 | [C 宿主 PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [C 管理端 PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) |
 | D · 我的预约和验收 | D 在仓库中自报使用 SCNet 客户端与 SCNet-Max | [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) |
 
@@ -19,6 +19,12 @@
 **从提议到验证。** Codex 依据 bmad-correct-course 检查受影响的需求、架构、故事与测试，留下 [b3de8d4 影响分析提交](https://github.com/lanjiang2121/lab-equipment-booking/commit/b3de8d4)。后续提交 [8c3e7a0](https://github.com/lanjiang2121/lab-equipment-booking/commit/8c3e7a0) 仅加入模板链接和专项用例。变更前失败和实现后复验结果见故事 2.8。
 
 **已有人工取舍的证据。** [PR #3 的需求评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3)记录了组员对权限和重约验收的补充。[PR #13 的组长复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6278942984)记录了整站复跑。其余成员的原始会话摘录由本人补充。
+
+### B 成员的方案取舍与复验
+
+- **AI 建议（2026-12-05）** 「我的建议是选方案 A：B 维护预约状态服务，C 负责正式管理员入口。」
+- **B 人工决定** 「同意A 帮我把决策写入decision.md 接下来 帮我进行实现 完成后放入我们小组的仓库」。B 选择保留故事 2.5 与 2.6 的责任边界。Codex 更新决策记录并扩展管理员旧请求回归，验证重新预约后重放旧取消返回 `409 BOOKING_STATE_CONFLICT`，新预约仍占用。25 项测试通过。 [决策原文](../../decision.md#决策-1--b-维护预约服务c-接入正式管理员入口) · [已合入的 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
+- **后续评审（2026-12-11）** Codex 按 B 的交接范围复验 PR #13 的两组锁序及 `503 DB_BUSY`，并在 GitHub 留下三端读取断言的改进建议。另将大写表名旧库漏检、管理页慢请求可切换筛选的复现及修复证据提交到 PR #15。 [B 方真实评审记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6293477498) · [修复与回归](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)
 
 ## 工作流与证据索引
 
@@ -40,5 +46,5 @@
 
 ### 组员仍需补充的原始信息
 
-- A 的早期工作请按当时会话核对模型。B、C 请分别补充实际使用的工具和模型，附一段对需求、设计或实现有影响的会话摘录或截图。D 的 SCNet-Max 来源为本人声明。若阶段内使用多个模型，可按阶段分别记录。
+- A、B 的更早工作请按当时会话核对模型。C 的模型和关键会话证据仍由 C 补充。D 的 SCNet-Max 来源为本人声明。若阶段内使用多个模型，可按阶段分别记录。
 - 每段建议附工作流、对应故事、人工采纳或修改的地方、PR 或提交、验收证据。原始聊天仅保留与作业有关的段落，遮去个人信息、私人素材和凭据。
