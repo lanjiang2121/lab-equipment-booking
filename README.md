@@ -97,6 +97,8 @@ node --test tests/admin-actions.test.js
 | 证据与回顾 | [人机决策日志](decision-log.md) · [NFR 验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) · [项目回顾](retrospective.md) |
 | 实验 B 与 AI 证据 | [自拟变更 CR-B01](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [专项复验](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [模型与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md) |
 
+最终交付候选 `cbd6469a78` 的测试结果见[最终交付候选复验](_bmad-output/implementation-artifacts/acceptance-record-v1.md#7-最终交付候选复验)，B 的联调取舍与专项验证见[B 方复核记录](_bmad-output/implementation-artifacts/b-review-2026-12-11.md)。
+
 ## AI 使用声明与模型版本
 
 本仓库按 BMad Method 6.12.4 的流程产出规划与实施文档，AI 参与范围、模型版本和复核方式如下。

@@ -103,3 +103,19 @@ PR #13 的组长评审覆盖 `d5d9faf`。随后本地整合当时的 `main`（`8
 | 干净克隆、`init-db --demo`、本地 HTTP 服务 | 首页 200，学生登录 303 至器材页，「我的预约」200，学生访问管理员预约 API 返回 403 `FORBIDDEN`。 |
 
 [组长在 PR #13 的复核记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6278942984)
+
+## 7. 最终交付候选复验
+
+2026-12-11，北京时间。测试提交为 [`cbd6469a78`](https://github.com/lanjiang2121/lab-equipment-booking/commit/cbd6469a7835d85d520ee35561729f47678f40dd)。该快照包括 D 模块、B 的两项修复和实验 B 的待审批入口。`main` 已通过 [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13)（`a3d387a19e`）与 [PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)（`d06c266722`）完成代码合并，交付分支同步至 [`d06c266722`](https://github.com/lanjiang2121/lab-equipment-booking/commit/d06c2667226338a68dc0a97bb68191f0ac7d5088)。本节结论绑定候选提交。后续证据提交只更新文档和冲刺记录，应用、测试和依赖文件与被测快照一致。
+
+| 验收 | 实测结果 | 证据 |
+| --- | --- | --- |
+| 常规 Python 回归 | 122 项、101 个子测试通过 | 权限、状态与并发套件，另包含旧库保护及故事 2.8 的专项断言 |
+| 浏览器回归 | 9 项、5 个子测试通过 | 登记和开放慢请求期间的筛选保护，以及预约、取消与重约等既有流程 |
+| 管理页 Node.js 回归 | 3 项通过 | 管理页提交与刷新逻辑 |
+| 干净快照启动 | 初始化样例库，首页 200，学生与管理员登录，学生可进入「我的预约」 | 使用应用实际提供的 HTTP 入口与独立样例数据库 |
+| 实验 B 与角色隔离 | 管理员从器材管理页进入待审批空列表，学生访问同一目标得到 403 | [故事 2.8 复验](spec-2-8-pending-booking-shortcut.md) · [B 方复核](b-review-2026-12-11.md) |
+
+复验命令：`uv run --no-project --python 3.12 --with-requirements requirements-dev.txt python -m pytest tests --ignore=tests/browser -q`、`uv run --no-project --python 3.12 --with-requirements requirements-dev.txt python -m pytest tests/browser -q` 和 `node --test tests/admin-actions.test.js`。
+
+B 对 3.5 的补强建议仍保留在 [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) 和 B 方复核记录中。现有整站并发套件通过，建议增加的三端读回和完整快照断言以其后实际提交为准。

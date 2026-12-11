@@ -1,16 +1,16 @@
 # 首版项目回顾
 
-2026 年 12 月 10 日整理。交付基线复验使用本地整合提交 `1500bd4`，包含已合入的 PR #5、#6、#8 和在审的 PR #13。两项课程实验的资料状态见下文。
+2026-12-11 更新。最终交付候选 [`cbd6469a78`](https://github.com/lanjiang2121/lab-equipment-booking/commit/cbd6469a7835d85d520ee35561729f47678f40dd) 包含 D 模块、B 方联调修复和实验 B。两项课程实验的素材状态见下文。
 
 ## 交付度量
 
 | 度量 | 结果 | 证据 |
 | --- | --- | --- |
-| 故事数量与状态 | 3 个史诗、20 个故事。12 月 10 日更新时，14 个已合入，D 的 6 个处于评审。 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
+| 故事数量与状态 | 3 个史诗、21 个故事。已合并 20 个，实验 B 的故事 2.8 待交付评审。 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
 | 架构与实现约束 | 7 条架构决策，10 条可检查的实现规则。 | [架构](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [规约](_bmad-output/project-context.md) |
 | 需求覆盖 | 12 项功能需求和 2 项非功能需求。权限和状态一致性都有整站用例。 | [PRD](_bmad-output/planning-artifacts/prds/prd-BMAD-2026-12-03/prd.md) · [验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) |
 | 人机判断 | 历史基线收录 24 条，作者标注其中 19 条涉及否决或实质修改。另有 D-025 自拟实验记录。 | [决策日志](decision-log.md) |
-| 交付基线回归 | 120 项常规、8 项浏览器和 3 项 Node 测试通过。 | [验收记录第 6 节](_bmad-output/implementation-artifacts/acceptance-record-v1.md#6-组长交叉复验2026-12-10) |
+| 交付候选回归 | 122 项常规测试（101 个子测试）、9 项浏览器测试（5 个子测试）和 3 项 Node.js 测试全部通过。在干净快照验证样例库、登录和关键页面。 | [最终交付候选复验](_bmad-output/implementation-artifacts/acceptance-record-v1.md#7-最终交付候选复验) |
 
 ## 实验 A · 规划深度对照
 
@@ -39,6 +39,8 @@ D 在决策 D-016 中把 3.5（并发）和 3.6（权限）列为候选。两条
 | 实际结果 | 基线专项测试因入口缺失而失败，实现后通过。常规回归 121 passed, 101 subtests passed in 36.39s。浏览器回归 8 passed, 3 subtests passed in 18.92s。Node ℹ pass 3，ℹ fail 0。新故事进入 review。 |
 
 [前后测试与复验命令](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [范围取舍](decision-log.md#d-025-2026-12-11-实验-b-保留原预约安排并增加待审批快捷入口)
+
+本轮合并后的整站复验在 `cbd6469a78` 继续覆盖快捷入口及 B 的慢请求筛选保护，见[最终交付候选复验](_bmad-output/implementation-artifacts/acceptance-record-v1.md#7-最终交付候选复验)。
 
 ## 已观察到的取舍
 
