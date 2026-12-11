@@ -8,7 +8,7 @@
 | A／组长 · 早期规划及 A 模块 | 已知使用 Codex。历史模型由该会话记录或成员确认 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [PRD 工作流记录](../planning-artifacts/prds/prd-BMAD-2026-12-03/.memlog.md) · [A 模块 PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) |
 | B · 架构、预约回归与交叉评审 | OpenAI Codex，通过 BMAD 架构、实现与代码评审工作流，使用 GitHub 插件核对仓库。下文所摘的方案 A 确认及 12 月 11 日 B 方评审会话配置为 `gpt-6.2-sol`。更早架构回合的精确模型版本待核实。 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [B 架构与预约 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [B 决策与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [B 联调修复 PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C · 宿主与管理端 | OpenAI Codex，用于 PR 复核、修复补丁和 Git 操作排查。历史模型版本待 C 核对。 | [C 的关键会话与交付证据](#c-的关键会话与交付证据) · [PR #7 修复与复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) |
-| D · 我的预约、整站验收与实验 A | SCNet 客户端内置智能体，模型 `SCNet-Max`；BMAD 6.12.4 的 `bmad-build`、`bmad-dev-story`、`bmad-retrospective` 产出规格、实现与回顾 | [D 的关键会话与交付证据](#d-的关键会话与交付证据) · [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) · [决策日志](../../decision-log.md) |
+| D · 我的预约、整站验收与实验 A | SCNet 客户端内置智能体，模型 `SCNet-Max`；BMAD 6.12.4 的 `bmad-build`、`bmad-dev-story`、`bmad-retrospective` 产出规格、实现与回顾。决策日志 40 条中 27 条属于 D，其中 22 条是否决或实质修改智能体输出 | [D 的关键会话与交付证据](#d-的关键会话与交付证据) · [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) · [决策日志](../../decision-log.md) |
 
 ## 关键会话摘录
 
@@ -56,7 +56,7 @@ D 的 6 个故事（3.1–3.6）与整站验收均由 **SCNet 客户端内置智
 | D-021 | 页面 403 用例用 `str(booking_id)` 断言页面内容 | 否决：初版命中了 CSS 里的 `2rem`，是假失败。改为只断言语义 | [权限验收](../../tests/test_acceptance_permissions.py) 4 例 / 8 subtests |
 | D-022 | 以本机跑通测试作为首版验收 | 否决：改为干净克隆按 README 真实启动，记录状态码与跳转 | [首版验收](acceptance-record-v1.md) |
 
-同类的还有 D-023（浏览器用例改用 Playwright 自带 chromium，不依赖本机 Chrome）与 D-024（浏览器用例不进常规回归）。决策日志 24 条中，19 条属于否决或实质修改智能体输出。
+同类的还有 D-023（浏览器用例改用 Playwright 自带 chromium，不依赖本机 Chrome）与 D-024（浏览器用例不进常规回归）。决策日志共 40 条：D 27 条（D-001～D-024、D-038～D-040）、C 12 条（D-026～D-037）、组长记录实验 B 1 条（D-025）。D 的 27 条中，22 条属于否决或实质修改智能体输出。
 
 ### D 的故事与验收证据
 
@@ -81,7 +81,7 @@ D 的 6 个故事（3.1–3.6）与整站验收均由 **SCNet 客户端内置智
 - **五项指标**：会话数 1.0/1.0（两故事各一次）、首轮评审通过率 2/2 与 2/2、违反 PC 0/0、与 ADR 冲突 0/0、返工故事数 0/0，差值全为零。
 - **结论**：3.5 与 3.6 的「规范」就是 `app/` 里已写好的错误码、事务边界与 `timeout=3.0`，`project-context` 的 PC-03、PC-05、PC-06、PC-08 未提供额外约束；规划产物在这类「实现已完成、只剩验收代码」的故事上边际价值接近零。唯一可见差异在成本维度：3.6 上 Y 自发拆出 19 个用例（X 为 4 例 / 8 subtests），少了故事卡与验收标准的约束，Y 按攻击面自行扩张用例。结论不外推到 3.1、3.2 这类从零实现的故事。
 - **测量限制**：同一模型、同一宿主、同日完成；但 Y 可读 `app/` 与其它测试，仓库既有实现构成对照组的知识来源，且 Y 的锁内暂停手法与 X 同构，属该架构下的收敛解，不构成抄袭；单故事样本，不构成统计结论。
-- **后续**：B 在 PR #13 复核中要求补齐三端视图断言与整行快照，改动落在 `00ae1b4`；因 #13 已于 `d5d9faf` 合并，该提交另行提补丁 PR。
+- **后续**：B 在 PR #13 复核中要求补齐三端视图断言与整行快照，改动落在 `00ae1b4`；#13 已于 `d5d9faf` 合并，组长以 `6acf74c` 把同一改动录入交付分支，随 #14 合并进入 `main`。决策日志另增 D-038～D-040 三条记录，按成员分段展示，保留原有编号不变。
 
 ## 工作流与证据索引
 
