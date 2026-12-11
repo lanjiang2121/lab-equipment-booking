@@ -193,6 +193,22 @@ class AppBootstrapTests(unittest.TestCase):
             ).fetchone()[0]
             self.assertIn("WHERE status = 'PENDING'", original)
 
+    def test_initialization_rejects_uppercase_legacy_booking_table(self):
+        schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+        old_schema = schema.replace(", 'REJECTED'", "", 1).replace(
+            "CREATE TABLE bookings", "CREATE TABLE BOOKINGS", 1
+        )
+        self.assertNotEqual(old_schema, schema)
+        self.assertIn("CREATE TABLE BOOKINGS", old_schema)
+        self.database.parent.mkdir()
+        with closing(connect(self.database)) as db:
+            db.executescript(old_schema)
+        before = self.database.read_bytes()
+        result = self.app.test_cli_runner().invoke(args=["init-db", "--demo"])
+        self.assertEqual(result.exit_code, 1, result.output)
+        self.assertIn("需要支持 REJECTED", result.output)
+        self.assertEqual(self.database.read_bytes(), before)
+
     def test_schema_rejects_non_numeric_slot_times(self):
         self.initialize_demo()
         with closing(connect(self.database)) as db:

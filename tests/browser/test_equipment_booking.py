@@ -60,13 +60,14 @@ class EquipmentBookingBrowserTests(unittest.TestCase):
         self.page.set_default_timeout(5000)
         self.release_post = Event()
         self.release_post.set()
+        self.paused_post_path = "/api/bookings"
         self.addCleanup(self.release_post.set)
 
         @app.before_request
         def pause_submit():
-            if request.path == "/api/bookings" and request.method == "POST":
+            if request.path == self.paused_post_path and request.method == "POST":
                 if not self.release_post.wait(10):
-                    raise RuntimeError("浏览器测试等待放行预约请求超时")
+                    raise RuntimeError("浏览器测试等待放行写请求超时")
 
     def open_detail(self, username="student"):
         self.page.goto(self.origin + "/login")
@@ -219,3 +220,37 @@ class EquipmentBookingBrowserTests(unittest.TestCase):
         button = self.open_detail("admin")
         expect(button).to_have_count(0)
         expect(self.page.locator("[data-slot-id]")).to_have_count(2)
+
+    def test_admin_filter_waits_for_registration_and_slot_open(self):
+        self.open_detail("admin")
+        dashboard = self.origin + "/admin?equipment_id=1"
+        for form_id, expected_path in (
+            ("equipment-form", "/api/admin/equipment"),
+            ("slot-form", "/api/admin/equipment/1/slots"),
+        ):
+            with self.subTest(form=form_id):
+                self.page.goto(dashboard)
+                if form_id == "equipment-form":
+                    self.page.locator("#equipment-name").fill("滤镜")
+                else:
+                    self.page.locator("#slot-start").fill("2099-01-01T10:00:00")
+                    self.page.locator("#slot-end").fill("2099-01-01T11:00:00")
+                self.paused_post_path = expected_path
+                self.release_post.clear()
+                url = self.origin + expected_path
+                submit = self.page.locator(f"#{form_id} button[type=submit]")
+                filter_button = self.page.get_by_role("button", name="查看时段")
+                with self.page.expect_response(url) as response:
+                    try:
+                        with self.page.expect_request(url):
+                            submit.click()
+                        expect(filter_button).to_be_disabled(timeout=1000)
+                        allowed = filter_button.evaluate(
+                            "(button) => button.form.dispatchEvent(new Event('submit', {cancelable: true}))"
+                        )
+                        self.assertFalse(allowed)
+                        expect(self.page).to_have_url(dashboard)
+                    finally:
+                        self.release_post.set()
+                self.assertEqual(response.value.status, 201)
+                expect(filter_button).to_be_enabled()
