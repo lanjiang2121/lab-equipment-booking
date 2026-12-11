@@ -176,6 +176,17 @@ class ConcurrencyAcceptanceTests(unittest.TestCase):
         self.assert_error(conflict, 409, "BOOKING_STATE_CONFLICT")
         self.assertEqual(self.rows("SELECT status FROM bookings WHERE id = ?", (booking_id,)), [(expected,)])
         self.assertEqual(self.active_count(slot_id), 1 if expected == "APPROVED" else 0)
+        # 三段视图必须与数据库同态：C 的安排、D 的本人记录、A 的可约列表。
+        equipment_id = self.rows("SELECT equipment_id FROM slots WHERE id = ?", (slot_id,))[0][0]
+        self.assertEqual(
+            [(item["id"], item["status"]) for item in self.schedule() if item["id"] == booking_id],
+            [(booking_id, expected)],
+        )
+        self.assertEqual(self.my_ids(2), [booking_id])
+        if expected == "APPROVED":
+            self.assertNotIn(slot_id, self.bookable_ids(3, equipment_id))
+        else:
+            self.assertIn(slot_id, self.bookable_ids(3, equipment_id))
 
     def test_02a_approval_wins_the_lock(self):
         self.check_transition_race(1)
@@ -199,12 +210,23 @@ class ConcurrencyAcceptanceTests(unittest.TestCase):
             self.assertEqual(self.rows("SELECT status FROM slots WHERE id = ?", (slot_id,)), [("CLOSED",)])
             self.assertEqual(self.active_count(slot_id), 0)
             self.assertEqual(self.my_ids(2), [])
+            self.assertEqual(self.schedule(), [])
+            equipment_id = self.rows("SELECT equipment_id FROM slots WHERE id = ?", (slot_id,))[0][0]
+            self.assertNotIn(slot_id, self.bookable_ids(3, equipment_id))
         else:
             self.assertEqual(first.status_code, 201, first.get_data(as_text=True))
             self.assert_error(second, 409, "SLOT_HAS_ACTIVE_BOOKING")
             self.assertEqual(self.rows("SELECT status FROM slots WHERE id = ?", (slot_id,)), [("OPEN",)])
             self.assertEqual(self.active_count(slot_id), 1)
-            self.assertEqual(len(self.my_ids(2)), 1)
+            mine = self.my_ids(2)
+            self.assertEqual(len(mine), 1)
+            booking_id = mine[0]
+            self.assertEqual(
+                [(item["id"], item["status"]) for item in self.schedule()],
+                [(booking_id, "PENDING")],
+            )
+            equipment_id = self.rows("SELECT equipment_id FROM slots WHERE id = ?", (slot_id,))[0][0]
+            self.assertNotIn(slot_id, self.bookable_ids(3, equipment_id))
 
     def test_03a_close_wins_the_lock(self):
         self.check_close_race(1)
@@ -218,8 +240,9 @@ class ConcurrencyAcceptanceTests(unittest.TestCase):
         slot_id = self.open_slot(1)
         spare_id = self.open_slot(2)
         before = (
-            self.rows("SELECT id, status FROM slots ORDER BY id"),
-            self.rows("SELECT id, slot_id, student_id, status FROM bookings ORDER BY id"),
+            self.rows("SELECT * FROM slots ORDER BY id"),
+            self.rows("SELECT * FROM bookings ORDER BY id"),
+            self.rows("SELECT * FROM equipment ORDER BY id"),
         )
 
         holder = connect(self.database, timeout=0)
@@ -230,13 +253,12 @@ class ConcurrencyAcceptanceTests(unittest.TestCase):
             self.assert_error(submit, 503, "DB_BUSY")
             close = self.post(1, f"/api/admin/slots/{spare_id}/close")
             self.assert_error(close, 503, "DB_BUSY")
-            self.assertEqual(
-                (
-                    self.rows("SELECT id, status FROM slots ORDER BY id"),
-                    self.rows("SELECT id, slot_id, student_id, status FROM bookings ORDER BY id"),
-                ),
-                before,
+            after = (
+                self.rows("SELECT * FROM slots ORDER BY id"),
+                self.rows("SELECT * FROM bookings ORDER BY id"),
+                self.rows("SELECT * FROM equipment ORDER BY id"),
             )
+            self.assertEqual(after, before, "超时快照必须整行一致，不能只比状态列")
         finally:
             holder.execute("ROLLBACK")
 
