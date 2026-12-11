@@ -75,11 +75,11 @@ D 的 6 个故事（3.1–3.6）与整站验收均由 **SCNet 客户端内置智
 ### 实验 A · 规划深度对照的执行记录
 
 - **对照范围**：按 D-016 锁定 3.5 与 3.6（都是只读验收、都走现成 HTTP 入口），否掉 3.1+3.5 的一写一读组合，理由是一写一读的工作量与认知负荷不可比。
-- **X 路径（完整 BMAD）**：`spec-3-5` → `tests/test_acceptance_concurrency.py` 6 例，提交 `0ac90d6`。
-- **Y 路径（直接实现）**：另开会话，只投喂需求描述，禁止读取 `_bmad-output/`、`decision-log.md`、`project-context.md` 与 X 的并发用例，允许读 `app/` 与其它测试。产出 `tests/test_concurrent_acceptance.py`（473 行、6 例），复跑 6 passed / 2 subtests / 19.21 秒，连跑三轮一致，`app/` 未改。
-- **同口径评审**：Y 走与 X 相同的 review lens，0 条变更请求，2 条非阻塞建议（冗余错误码；`sleep(3.4)` 硬编码耦合 `connect` 的 `timeout=3.0`）。
-- **五项指标**：会话数 1/1、首轮评审通过率 1/1、违反 PC 0/0、与 ADR 冲突 0/0、返工故事数 0/0，差值全为零。
-- **结论**：3.5 的「规范」就是 `app/` 里已写好的错误码、事务边界与 `timeout=3.0`，`project-context` 的 PC-03、PC-05、PC-08 未提供额外约束；规划产物在这类「实现已完成、只剩验收代码」的故事上边际价值接近零。该结论不外推到 3.1、3.2 这类从零实现的故事。
+- **X 路径（完整 BMAD）**：`spec-3-5` → `tests/test_acceptance_concurrency.py`（6 例，`0ac90d6`）；`spec-3-6` → `tests/test_acceptance_permissions.py`（4 例 / 8 subtests，`7dc21b1`）。
+- **Y 路径（直接实现）**：另开会话，只投喂需求描述，禁止读取 `_bmad-output/`、`decision-log.md`、`project-context.md` 与 X 的两个用例文件，允许读 `app/` 与其它测试。两个故事各用一次会话完成：`tests/test_concurrent_acceptance.py`（473 行、6 例，6 passed / 2 subtests / 19.21 秒）与 `tests/test_permission_acceptance.py`（422 行、19 例 / 39 subtests，19 passed / 39 subtests / 36.07 秒，Python 3.12.16 / Flask 3.1.3 / pytest 9.2.0），`app/` 一行未改。
+- **同口径评审**：两个 Y 产出均走与 X 相同的 review lens，0 条变更请求，只列非阻塞建议（冗余错误码；`sleep(3.4)` 硬编码耦合 `connect` 的 `timeout=3.0`；`INSERT INTO users VALUES` 依赖列顺序）。
+- **五项指标**：会话数 1.0/1.0（两故事各一次）、首轮评审通过率 2/2 与 2/2、违反 PC 0/0、与 ADR 冲突 0/0、返工故事数 0/0，差值全为零。
+- **结论**：3.5 与 3.6 的「规范」就是 `app/` 里已写好的错误码、事务边界与 `timeout=3.0`，`project-context` 的 PC-03、PC-05、PC-06、PC-08 未提供额外约束；规划产物在这类「实现已完成、只剩验收代码」的故事上边际价值接近零。唯一可见差异在成本维度：3.6 上 Y 自发拆出 19 个用例（X 为 4 例 / 8 subtests），少了故事卡与验收标准的约束，Y 按攻击面自行扩张用例。结论不外推到 3.1、3.2 这类从零实现的故事。
 - **测量限制**：同一模型、同一宿主、同日完成；但 Y 可读 `app/` 与其它测试，仓库既有实现构成对照组的知识来源，且 Y 的锁内暂停手法与 X 同构，属该架构下的收敛解，不构成抄袭；单故事样本，不构成统计结论。
 - **后续**：B 在 PR #13 复核中要求补齐三端视图断言与整行快照，改动落在 `00ae1b4`；因 #13 已于 `d5d9faf` 合并，该提交另行提补丁 PR。
 
