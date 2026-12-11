@@ -104,7 +104,7 @@ node --test tests/admin-actions.test.js
 本仓库按 BMad Method 6.12.4 的流程产出规划与实施文档，AI 参与范围、模型版本和复核方式如下。
 
 - **工具链**：BMad Method 6.12.4，技能安装于 `.agents/skills`（`--tools codex`），产物统一写入 `_bmad-output/`。
-- **工具与模型版本**：本轮实验 B 使用 OpenAI Codex，会话配置为 `gpt-6.2-sol`。D 自报使用 SCNet 客户端和 SCNet-Max。A 的早期会话及 B、C 的工具或模型明细以各自记录为准。 [已核实记录与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md)
+- **工具与模型版本**：本轮实验 B 使用 OpenAI Codex，会话配置为 `gpt-6.2-sol`。D 自报使用 SCNet 客户端和 SCNet-Max。B 已核实方案 A 确认和 12 月 11 日复核会话使用 OpenAI Codex，配置为 `gpt-6.2-sol`。A、B 更早的会话模型以及 C 的工具、模型与关键会话仍待各自核对。 [已核实记录与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md)
 - **AI 参与的环节**：故事拆分与验收条件起草、实现方案对比、测试用例生成、评审意见整理、验收记录初稿。
 - **人工把关**：状态机语义、错误码、页面文案与合并冲突由对应模块成员逐条复核；任何 AI 生成的用例必须在本机跑通、结果写入提交后才计入验收。
 - **可追溯的记录**：
