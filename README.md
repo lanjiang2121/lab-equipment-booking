@@ -4,10 +4,14 @@
 
 ## 小组分工
 
-- A：器材查询与需求
-- B：预约与取消、架构
-- C：管理员端与集成
-- D：我的预约、测试与实验
+| 编号 | 成员 | 主要职责 | 交付记录 |
+| --- | --- | --- | --- |
+| A | 江永岚（组长） | 统筹需求范围、冲刺进度、跨模块联调与最终交付。实现器材列表、可约时段查询与预约页面（1.4、1.7、2.3），组织实验 B。 | [PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) · [交付 PR #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14) |
+| B | 张建鑫 | 维护共享预约服务与事务，实现提交、学生取消及供管理端调用的审批服务（1.1、2.1、2.2、2.5）。汇总架构与接口约定，复核联调。 | [PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
+| C | 李绍光 | 维护 Flask 应用入口、样例库初始化及登录会话（1.2、1.3）。实现管理员器材与时段管理、预约安排、审批／驳回／取消入口和关闭时段（1.5、1.6、2.4、2.6、2.7）。 | [PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [PR #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [PR #11](https://github.com/lanjiang2121/lab-equipment-booking/pull/11) |
+| D | 陈晋松 | 实现「我的预约」和学生取消入口（3.1、3.2）。负责四模块整站验收、并发和权限补测（3.3–3.6），整理实验 A 对照记录。 | [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
+
+每位成员的关键取舍见[四位成员的决策索引](decision-log.md#四位成员的决策索引)。
 
 ## 首次联调目标
 
