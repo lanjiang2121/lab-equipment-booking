@@ -78,6 +78,12 @@
 {% endif %}
 <script>
     const slotCloseControls = document.getElementById("admin-action-results");
+    const slotFilterSubmit = document.getElementById("admin-action-filter-submit");
+    slotFilterSubmit?.form.addEventListener("submit", (event) => {
+        if (slotFilterSubmit.disabled) {
+            event.preventDefault();
+        }
+    });
 
     function bindAdminForm(id, readPayload) {
         const form = document.getElementById(id);
@@ -96,6 +102,9 @@
             submitButton.disabled = true;
             if (slotCloseControls) {
                 slotCloseControls.disabled = true;
+            }
+            if (slotFilterSubmit) {
+                slotFilterSubmit.disabled = true;
             }
             feedback.textContent = "";
             try {
@@ -123,6 +132,9 @@
             submitButton.disabled = false;
             if (slotCloseControls) {
                 slotCloseControls.disabled = false;
+            }
+            if (slotFilterSubmit) {
+                slotFilterSubmit.disabled = false;
             }
         });
     }

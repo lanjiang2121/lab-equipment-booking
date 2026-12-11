@@ -29,7 +29,7 @@ WHERE status IN ('PENDING', 'APPROVED')
 def check_existing_booking_status(db):
     """拒绝不符合项目状态约束的旧表，不在初始化时迁移已有数据。"""
     definition = db.execute(
-        "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = ?",
+        "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = ? COLLATE NOCASE",
         ("bookings",),
     ).fetchone()
     if definition is None:
