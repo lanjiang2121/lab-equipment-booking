@@ -9,25 +9,25 @@ inputDocuments:
   - architecture/booking/ARCHITECTURE-SPINE.md
   - architecture/booking/INTERFACE-CONTRACT.md
   - ../project-context.md
-updated: 2026-12-04
+updated: 2026-12-11
 ---
 
 # 课题组共享器材预约 · 史诗与故事
 
 ## 概览
 
-已确认的规划包含 **3 个史诗、20 个故事、14 个首次联调必需项**。每条故事设一位主责，依赖以故事编号标注。**★** 表示首次联调必需，包含首次联调所用的现有 B 模块能力。四模块首次联调和首版整站验收均为**待验证**。
+已确认的规划包含 **3 个史诗、21 个故事、14 个首次联调必需项**。每条故事设一位主责，依赖以故事编号标注。**★** 表示首次联调必需，包含首次联调所用的现有 B 模块能力。最新故事状态以冲刺状态为准。四模块联调结果按被测提交查看首版验收记录。
 
 [冲刺计划与就绪检查](sprint-plan.md)记录实施顺序、PRD 验收追踪和实验 A 候选。[冲刺状态](../implementation-artifacts/sprint-status.yaml)用于更新实施进度。
 
 - **A**（3 条）负责器材与时段查询、预约提交页面。
 - **B**（4 条）负责预约写接口和共享服务。
-- **C**（7 条）负责应用、登录、数据初始化和正式管理员端。
+- **C**（8 条）负责应用、登录、数据初始化和正式管理员端。
 - **D**（6 条）负责「我的预约」和整站验收。
 
 ## 需求与架构基线
 
-依据 `main` 的合并提交 `f47503f`。页面时间暂按 `Asia/Shanghai` 展示，预约和通过审批以时段开始时刻为截止点，作为本轮联调口径。API 采用带时区、秒精度的 RFC 3339 时间，返回 UTC `Z`，数据库保存 UTC 整数秒。 [定稿 PRD](prds/prd-BMAD-2026-12-03/prd.md) · [架构](architecture/booking/architecture.md) · [架构决策](architecture/booking/ARCHITECTURE-SPINE.md) · [接口契约](architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](../project-context.md)
+依据 `main` 的合并提交 `f47503f`。页面时间按北京时间（UTC+08:00）展示，预约和通过审批以时段开始时刻为截止点，作为本轮联调口径。API 采用带时区、秒精度的 RFC 3339 时间，返回 UTC `Z`，数据库保存 UTC 整数秒。 [定稿 PRD](prds/prd-BMAD-2026-12-03/prd.md) · [架构](architecture/booking/architecture.md) · [架构决策](architecture/booking/ARCHITECTURE-SPINE.md) · [接口契约](architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](../project-context.md)
 
 ### 功能需求覆盖
 
@@ -39,7 +39,7 @@ updated: 2026-12-04
 | FR-04 | 学生提交后进入待审批并立即占用，个人和管理员显示同一笔预约。 | 史诗 1、2、3 · 1.1、2.1、2.3、2.4、3.1、3.3 |
 | FR-05 | 一个时段最多一笔有效预约，不同器材可同时间各自预约。 | 史诗 1、2、3 · 1.1、2.1、3.3、3.5 |
 | FR-06 | 学生仅查看本人记录，保留取消、驳回及原状态，时段结束另行标注。 | 史诗 1、3 · 1.3、3.1、3.2、3.4 |
-| FR-07 | 管理员查看预约安排、器材、时段和状态。 | 史诗 1、2、3 · 1.3、2.4、3.3、3.4 |
+| FR-07 | 管理员查看预约安排、器材、时段和状态，并直达当前器材的待审批列表。 | 史诗 1、2、3 · 1.3、2.4、2.8、3.3、3.4 |
 | FR-08 | 通过继续占用，驳回立即释放，通过与取消竞争只有一方成功。 | 史诗 2、3 · 2.5、2.6、3.4、3.5 |
 | FR-09 | 学生只能取消本人的待审批预约。 | 史诗 1、2、3 · 1.3、2.2、3.2、3.3、3.5、3.6 |
 | FR-10 | 管理员可在使用时段之外取消有效预约。 | 史诗 2、3 · 2.5、2.6、3.4、3.6 |
@@ -63,14 +63,14 @@ updated: 2026-12-04
 
 ## 模块测试与整站验证记录
 
-2026-12-04，在 `BMAD-sprint` 的基线 `f47503f` 上复跑 `uv run --no-project --python 3.12 --with-requirements requirements.txt python -B -m unittest discover -s tests -v`。环境为 Python 3.12.2、SQLite 3.43.1、Flask 3.1.3，**24 项测试全部通过**。测试直接调用 B 的学生写接口，通过临时文件库和 Flask 测试会话核对并发及数据库终态。管理员路由使用测试替身，B 的共享审批、驳回和管理员取消服务通过替身验证。正式管理入口、实际登录及 A/C/D 三端页面由 D 在四模块联调和整站验收中验证，当前均为**待验证**。 [B 模块说明](../../booking/README.md) · [模块测试](../../tests/test_booking.py) · [测试库结构](../../tests/schema.sql)
+2026-12-04，在 `BMAD-sprint` 的基线 `f47503f` 上复跑 `uv run --no-project --python 3.12 --with-requirements requirements.txt python -B -m unittest discover -s tests -v`。环境为 Python 3.12.2、SQLite 3.43.1、Flask 3.1.3，**24 项测试全部通过**。测试直接调用 B 的学生写接口，通过临时文件库和 Flask 测试会话核对并发及数据库终态。管理员路由使用测试替身，B 的共享审批、驳回和管理员取消服务通过替身验证。正式管理入口、实际登录及 A/C/D 三端页面的后续验证见[首版验收记录](../implementation-artifacts/acceptance-record-v1.md)。 [B 模块说明](../../booking/README.md) · [模块测试](../../tests/test_booking.py) · [测试库结构](../../tests/schema.sql)
 
 ## 史诗一览
 
 | 史诗 | 用户结果 | 故事数 | 首次联调必需 |
 | --- | --- | --- | --- |
 | 1 · 器材与时段 | 管理员开放可预约的器材时段，学生看到当前可提交的时段。 | 7 | 7 |
-| 2 · 预约与审批 | 学生提交或取消预约，管理员处理申请，各入口遵循同一套占用规则。 | 7 | 4 |
+| 2 · 预约与审批 | 学生提交或取消预约，管理员处理申请，各入口遵循同一套占用规则。 | 8 | 4 |
 | 3 · 我的预约与集成验收 | 学生追踪并取消本人的预约，D 用正式入口核对四个模块的数据与权限。 | 6 | 3 |
 
 ## Epic 1: 器材与时段
@@ -120,7 +120,7 @@ updated: 2026-12-04
 **验收断言**
 
 1. 给定管理员和学生的有效凭据和表单 CSRF 令牌，分别登录时，响应均为 `303`，分别跳转 `/admin` 与 `/equipment`。登录清除原会话数据，写入当前用户 ID 并轮换 CSRF 令牌。已登录页面的 `meta[name=csrf-token]` 提供新令牌。使用错误凭据返回 `401`。
-2. 给定已登录会话，用有效表单令牌退出时清除会话并以 `303` 跳转 `/login`。随后访问受保护页面跳转 `/login`，访问受保护 API 返回 `401 UNAUTHENTICATED`。
+2. 给定已登录会话，用有效表单令牌退出时清除会话并以 `303` 跳转 `/login`。随后访问受保护页面返回 `302` 跳转至 `/login`，访问受保护 API 返回 `401 UNAUTHENTICATED`。
 3. 给定已登录的正确角色及错误 CSRF 令牌，发起受保护写请求时，返回 `403 CSRF_INVALID`，状态快照与请求前相同。
 
 ### Story 1.4: ★ 查询器材列表
@@ -292,6 +292,19 @@ updated: 2026-12-04
 2. 给定时段仍有 `PENDING` 或 `APPROVED`，请求关闭时返回 `409 SLOT_HAS_ACTIVE_BOOKING`，时段和预约保持原状态。到达结束时刻仍按保留的预约状态判断。（AC-12.2）
 3. 给定已关闭或不存在的时段，关闭时分别返回 `409 SLOT_ALREADY_CLOSED` 和 `404 NOT_FOUND`。
 4. 给定合法关闭请求，跟踪数据库操作时，C 在同一次 `booking.db.write_transaction` 内依序读取时段并校验 `OPEN`、调用 `booking.service.has_active_booking`、写入 `CLOSED`。已关闭时段优先返回 `409 SLOT_ALREADY_CLOSED`。（AD-2、AD-3、PC-02、PC-03）
+
+### Story 2.8: 查看当前器材的待审批预约
+
+- **主责范围** C 模块。组长执行本次实验切片。
+- **依赖** 1.6、2.4
+- **追踪** FR-07、AC-07.2 · NFR-01、NFR-02 · AD-1、AD-5、AD-7
+
+作为管理员，我希望从器材管理页打开当前器材的待审批预约，以便直接开始处理申请。
+
+1. 有选中器材时，点击快捷入口进入已预设器材和待审批状态的预约安排。两台器材混有多种状态时只显示该器材的待审批记录。没有符合条件的记录时显示空结果。
+2. 原入口保留原有行为。没有有效器材时隐藏快捷入口。学生访问目标返回 403，访客跳转登录，查询读取前后预约及占用快照一致。
+
+[冲刺变更提案](sprint-change-proposal-2026-12-11.md) · [实施和验收](../implementation-artifacts/spec-2-8-pending-booking-shortcut.md)
 
 ## Epic 3: 我的预约与集成验收
 

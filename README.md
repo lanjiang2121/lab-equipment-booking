@@ -1,8 +1,8 @@
 # 课题组共享器材预约
 
-四人 BMAD 课程项目。首版拟支持器材查询、预约与取消、管理员开放时段，以及查看我的预约。
+四人 BMAD 课程项目。首版支持器材与时段查询、预约与取消、管理员开放时段和处理预约，以及查看我的预约。
 
-## 分工草案
+## 小组分工
 
 - A：器材查询与需求
 - B：预约与取消、架构
@@ -49,7 +49,7 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 已安装 Node.js 时，可用 `node --test tests/admin-actions.test.js` 复验管理页的提交与刷新逻辑。
 
-点击「查看预约安排」进入 `/admin/bookings`。可以按器材、预约状态或两者组合筛选。管理员 API `GET /api/admin/bookings` 支持相同的 `equipment_id` 与 `status` 参数。
+点击「查看预约安排」进入 `/admin/bookings`。可以按器材、预约状态或两者组合筛选。器材管理页的「查看本器材待审批」直接打开当前器材的待审批列表。管理员 API `GET /api/admin/bookings` 支持相同的 `equipment_id` 与 `status` 参数。
 
 在预约安排中，管理员可通过、驳回或取消待审批的预约，也可取消已通过的预约。提交后页面保留当前筛选并提示结果。处于使用时段的预约由服务端拒绝取消。
 
@@ -71,18 +71,44 @@ python -m venv .venv
 
 - [B 模块接入与测试](booking/README.md)列出学生接口、共享查询和 C 可复用的状态服务。
 - [架构决策与联调](<_bmad-output/planning-artifacts/architecture/booking/architecture.md>)收录七条决策的备选、取舍及验收依据。[接口约定](<_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md>)给出四方字段、错误码及并发结果。
-- [项目规约](_bmad-output/project-context.md)列出可检查的实现规则。驳回、历史和时段重叠按定稿 PRD 执行。联调采用开始时刻截止预约及通过审批，页面显示时区待联调确认。
+- [项目规约](_bmad-output/project-context.md)列出可检查的实现规则。驳回、历史和时段重叠按定稿 PRD 执行。联调采用开始时刻截止预约及通过审批，页面按北京时间（UTC+08:00）显示。
+
+## D 模块 · 我的预约与整站验收
+
+学生登录后从器材页进入「我的预约」或打开 `/me/bookings`。管理员登记器材并开放未来时段后，可用两个学生会话验证「甲预约并取消 → 乙重约」。要复跑整站验收，请在 PowerShell 执行以下命令。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest tests --ignore=tests/browser -q
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe -m pytest tests/browser -q
+node --test tests/admin-actions.test.js
+```
+
+浏览器套件中 A 的用例需要已安装 Google Chrome，D 的用例默认使用 Playwright Chromium。完整场景和终态见[首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md)。
+
+## 课程交付索引
+
+| 产物 | 查看入口 |
+| --- | --- |
+| 分析与需求 | [产品简报](_bmad-output/planning-artifacts/briefs/brief-BMAD-2026-12-03/brief.md) · [定稿 PRD](_bmad-output/planning-artifacts/prds/prd-BMAD-2026-12-03/prd.md) |
+| 设计与规约 | [架构决策](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [接口约定](_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](_bmad-output/project-context.md) |
+| 敏捷过程 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划](_bmad-output/planning-artifacts/sprint-plan.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
+| 证据与回顾 | [人机决策日志](decision-log.md) · [NFR 验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) · [项目回顾](retrospective.md) |
+| 实验 B 与 AI 证据 | [自拟变更 CR-B01](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [专项复验](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [模型与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md) |
+
+最终验收快照 [`6acf74ca`](https://github.com/lanjiang2121/lab-equipment-booking/commit/6acf74caee2e6f9953c1bb7137059f13a888a6b9) 的回归与启动结果见[提交前验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收)，B 的取舍与验证见[B 方复核记录](_bmad-output/implementation-artifacts/b-review-2026-12-11.md)。
 
 ## AI 使用声明与模型版本
 
 本仓库按 BMad Method 6.12.4 的流程产出规划与实施文档，AI 参与范围、模型版本和复核方式如下。
 
 - **工具链**：BMad Method 6.12.4，技能安装于 `.agents/skills`（`--tools codex`），产物统一写入 `_bmad-output/`。
-- **模型版本**：SCNet-Max（通过 SCNet 客户端运行）。
+- **工具与模型版本**：本轮实验 B 使用 OpenAI Codex，会话配置为 `gpt-6.2-sol`。D 自报使用 SCNet 客户端和 SCNet-Max。B 已核实方案 A 确认和 12 月 11 日复核会话使用 OpenAI Codex，配置为 `gpt-6.2-sol`。C 的 Codex 使用与关键会话已记录，历史模型版本仍待核实。A、B 更早的会话模型也由各自核对。 [已核实记录与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md)
 - **AI 参与的环节**：故事拆分与验收条件起草、实现方案对比、测试用例生成、评审意见整理、验收记录初稿。
 - **人工把关**：状态机语义、错误码、页面文案与合并冲突由对应模块成员逐条复核；任何 AI 生成的用例必须在本机跑通、结果写入提交后才计入验收。
 - **可追溯的记录**：
-  - [`decision-log.md`](decision-log.md)：24 条五要素决策记录，其中 19 条否决或实质修改了 AI 建议。
+  - [`decision-log.md`](decision-log.md)：既有人机决策及本轮自拟变更的范围取舍和复验证据。
   - `_bmad-output/implementation-artifacts/spec-3-*.md`：每条故事的意图、验收断言、代码位置与验证命令。
   - [`acceptance-record-v1.md`](_bmad-output/implementation-artifacts/acceptance-record-v1.md)：NFR-01 权限与 NFR-02 状态一致性的逐场景证据，标注被测提交号。
-- **演示录屏**：约 10 分钟的启动与必测场景录屏见课程提交材料（仓库不存放视频文件）。
+- **演示录屏**：[共享器材预约演示](demo/lab-equipment-demo.mp4)，9 分 45 秒。画面来自本地样例库的实际浏览器操作与 GitHub 产物讲解，使用 Windows 中文合成配音。录制时 PR #13 仍在评审。实验 B 的新入口在视频录制后实现，见专项复验。

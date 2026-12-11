@@ -2,7 +2,7 @@
 
 记录小组在本仓库中参与的实际决策：智能体提了什么、我们怎么判断、依据哪条 FR/NFR/AD/PC、改动了哪些产物、事后是否被验证。
 
-数量：24 条；其中**否决或实质修改智能体输出 19 条**（D-003、D-004、D-005、D-006、D-007、D-008、D-009、D-010、D-012、D-013、D-016、D-017、D-018、D-019、D-020、D-021、D-022、D-023、D-024）。
+历史基线 24 条，另附 D-025 自拟实验记录。历史基线中**否决或实质修改智能体输出 19 条**（D-003、D-004、D-005、D-006、D-007、D-008、D-009、D-010、D-012、D-013、D-016、D-017、D-018、D-019、D-020、D-021、D-022、D-023、D-024）。
 
 > 说明：`验证` 一栏只写已经跑过的证据（测试、提交、文件），未发生或未完成的写明「待验证」，不以计划代替结果。
 
@@ -84,7 +84,7 @@
 
 - **触发**：取消失败需要中文提示，D 侧可以自建 code→文案表。
 - **建议**：在前端维护一份映射，覆盖常见的 409。
-- **判断**：不采纳。依据 AD-8 与 PC-09：错误码到文案应单一定义在后端，前端另建一份会出现同一码两种说法。
+- **判断**：不采纳。依据共享架构 AD-6（共用响应语义）与 PC-09。错误码到文案由后端统一提供，前端另建映射会出现同一码两种说法。
 - **结果**：`me-bookings.js` 直接展示 `error.message`。
 - **验证**：待浏览器联调（当前只有服务端测试）。
 
@@ -108,9 +108,9 @@
 
 - **触发**：A 的 `equipment_method_not_allowed` 直接返回私有码 `METHOD_NOT_ALLOWED`。
 - **建议**：A 认为 405 属于框架层，单独处理即可。
-- **判断**：不采纳。依据 AD-8 逐码映射与 PC-09：契约错误码表没有该码，前端与 D 的页面拿不到文案。
-- **结果**：评审意见（P2）已整理，待提交。
-- **验证**：待 A 处理。
+- **判断**：当时建议统一登记。依据共享架构 AD-6（共用响应语义）与 PC-09，调用者应收到统一的错误响应结构和明确文案。
+- **结果**：评审意见（P2）曾整理。现有合并版由器材模块在 405 处理器内返回 `METHOD_NOT_ALLOWED` 和中文提示，共享码表仍未登记该码。
+- **验证**：`test_equipment_api_returns_json_for_unsupported_method` 验证 405 保持约定的错误响应结构。没有可核实的后续重构提交。 [PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12)
 
 ## D-014 2026-12-08 评审 A：可约查询的读事务补状态断言
 
@@ -199,3 +199,27 @@
 - **判断**：不采纳。依据：`requirements.txt` 只含 Flask 与 Jinja2，评审者不一定装了浏览器；让默认回归依赖 150MB 的浏览器下载，会把“拉下代码就能跑”的底线抬高。
 - **结果**：新增 `requirements-dev.txt`（`-r requirements.txt` + `pytest` + `playwright==1.65.3`），常规回归保持 `--ignore=tests/browser`，浏览器用例用带 `--with playwright` 的命令单独跑。
 - **验证**：常规回归 118 passed、96 subtests；浏览器用例 3 passed；两条命令均已写入 `spec-3-3` 与验收记录。
+
+## B 模块分工的原始记录
+
+B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口，D 用同一套入口验证状态和占用。分工备选与 B 的 25 项模块回归保留在 [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) 和[原始分工决定](decision.md)。正式路由的后续结果见[首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md)。
+
+## 五条取舍的证据补记
+
+原建议和成员判断见对应编号。下表补上可定位的实现、提交和事后证据。D-012 的 `json_read` 仍位于 `booking/http.py`，D-013 的 405 仍由器材模块返回，这两条已有建议按当前实现记载。
+
+| 记录 | 取舍落地 | 已有事后证据 |
+| --- | --- | --- |
+| D-003 | 保留驳回和取消两种不同历史。B 提供状态转换，D 读取四态。 | [B 实现](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [D 状态与历史验收](tests/test_acceptance_business_states.py) · [C 交叉复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) |
+| D-004 | 把「已结束」从开始判据改为结束边界。 | [D 接口实现](app/me.py) · [开始及结束瞬间的测试](tests/test_me_bookings.py#L88) |
+| D-010 | 页面消费接口的中文提示，沿用共享错误结构。 | [预约页脚本](app/static/me-bookings.js) · [浏览器冲突提示测试](tests/browser/test_me_bookings_browser.py#L124) |
+| D-020 | 用同步信号与实际写锁控制先后，覆盖四种先获锁顺序。 | [六项并发测试](tests/test_acceptance_concurrency.py#L140) · [B 复跑与三端断言建议](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6293477498) |
+| D-025 | 在同一预约安排新增带器材和待审批筛选的快捷入口，保留原入口。 | [影响分析提交](https://github.com/lanjiang2121/lab-equipment-booking/commit/b3de8d4) · [实现提交](https://github.com/lanjiang2121/lab-equipment-booking/commit/8c3e7a0) · [专项测试](tests/test_admin_bookings.py#L122) |
+
+## D-025 2026-12-11 实验 B 保留原预约安排并增加待审批快捷入口
+
+- **触发** 组长授权自拟实验 B，模拟器材管理员提出 FR-07 的新入口。 [会话与来源](_bmad-output/implementation-artifacts/ai-evidence.md)
+- **建议** Codex 提议从器材管理页进入当前器材的待审批列表。备选为新工作台或改变旧入口的默认筛选。
+- **判断** 本轮采用现有筛选直达。延后实时提醒和工作台，舍弃替换旧入口。依据 FR-07、NFR-01、NFR-02、AD-1、AD-5，及 12 月 12 日截止的工期。由组长授权自行选题和执行，具体取舍由 Codex 提出并落实，待组员评审。
+- **结果** 追加 AC-07.2、故事 2.8 和冲刺状态。先提交影响分析 b3de8d4，再提交模板和测试 8c3e7a0。
+- **验证** 旧模板专项测试失败，新模板专项通过。两台器材和多种状态的交集正确。拒绝学生、审批完成后移出、无记录空态及读操作快照均通过。 [提案与取舍表](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [验证输出](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md)
