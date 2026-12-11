@@ -7,7 +7,7 @@
 | A／组长 · 本轮实验 B | OpenAI Codex，本次会话配置为 `gpt-6.2-sol` | 本页摘录、[提案 CR-B01](../planning-artifacts/sprint-change-proposal-2026-12-11.md)和[故事 2.8 复验](spec-2-8-pending-booking-shortcut.md) |
 | A／组长 · 早期规划及 A 模块 | 已知使用 Codex。历史模型由该会话记录或成员确认 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [PRD 工作流记录](../planning-artifacts/prds/prd-BMAD-2026-12-03/.memlog.md) · [A 模块 PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) |
 | B · 架构、预约回归与交叉评审 | OpenAI Codex，通过 BMAD 架构、实现与代码评审工作流，使用 GitHub 插件核对仓库。下文所摘的方案 A 确认及 12 月 11 日 B 方评审会话配置为 `gpt-6.2-sol`。更早架构回合的精确模型版本待核实。 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [B 架构与预约 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [B 决策与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [B 联调修复 PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
-| C · 宿主与管理端 | 具体工具、模型待 C 核实 | [C 宿主 PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [C 管理端 PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) |
+| C · 宿主与管理端 | OpenAI Codex，用于 PR 复核、修复补丁和 Git 操作排查。历史模型版本待 C 核对。 | [C 的关键会话与交付证据](#c-的关键会话与交付证据) · [PR #7 修复与复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) |
 | D · 我的预约和验收 | D 在仓库中自报使用 SCNet 客户端与 SCNet-Max | [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) |
 
 ## 关键会话摘录
@@ -25,6 +25,23 @@
 - **AI 建议（2026-12-05）** 「我的建议是选方案 A：B 维护预约状态服务，C 负责正式管理员入口。」
 - **B 人工决定** 「同意A 帮我把决策写入decision.md 接下来 帮我进行实现 完成后放入我们小组的仓库」。B 选择保留故事 2.5 与 2.6 的责任边界。Codex 更新决策记录并扩展管理员旧请求回归，验证重新预约后重放旧取消返回 `409 BOOKING_STATE_CONFLICT`，新预约仍占用。25 项测试通过。 [决策原文](../../decision.md#决策-1--b-维护预约服务c-接入正式管理员入口) · [已合入的 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
 - **后续评审（2026-12-11）** Codex 按 B 的交接范围复验 PR #13 的两组锁序及 `503 DB_BUSY`，并在 GitHub 留下三端读取断言的改进建议。另将大写表名旧库漏检、管理页慢请求可切换筛选的复现及修复证据提交到 PR #15。 [B 方真实评审记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6293477498) · [修复与回归](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)
+
+## C 的关键会话与交付证据
+
+### PR #7 旧数据库兼容性修复
+
+1. **人工评审与会话输入。** A 用早期 SQLite 数据库复现了驳回失败。旧表的状态约束缺少 `REJECTED`，初始化显示成功，随后正式驳回接口返回 `500 INTERNAL_ERROR`。C 在项目对话中请 Codex 复核：「我的PR7根据A的评审修改了一下，你检查一下」。[A 的问题复现与 C 的回复](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731)
+2. **AI 协助与 C 的取舍。** Codex 协助复核并提供修复补丁。C 采用在建库命令执行数据库结构脚本前检查旧表的方案。遇到不兼容的旧库，命令停止并提示另建演示库，保留原文件。C 在本地通过 `git am` 应用补丁，形成提交 `055c313`。[修复提交与代码差异](https://github.com/lanjiang2121/lab-equipment-booking/commit/055c313e65b9b989a8038f9860188cea4b986597)
+3. **测试与人工复审。** 回归测试覆盖 `init-db` 和 `init-db --demo`，检查不兼容旧库在退出前后字节完全一致，并用新库验证驳回成功。C 在 PR 中报告本地 39 项测试通过，A 复审通过。B 随后复现了大写表名仍会漏检的边界，并在独立 PR 补修。[C 的测试反馈](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) · [A 的复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [B 的后续复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)
+
+### C 的故事与联调记录
+
+| 故事 | 实现与复核 | 证据 |
+| --- | --- | --- |
+| 1.2、1.3 应用启动与登录 | 四个模块共用 Flask 应用入口、SQLite 数据库和登录会话。用真实请求验证角色跳转、学生登录后预约和退出后访问受保护接口被拒绝。 | [PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [1.2 规格](spec-1-2-app-bootstrap.md) · [1.3 规格](spec-1-3-session-auth.md) |
+| 1.5、1.6 器材登记与开放时段 | 在写事务内检查同一器材的时段重叠，允许首尾相接。联调核对管理员开放后学生可预约，管理安排能读到同一时段的占用。 | [PR #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [1.6 规格](spec-1-6-admin-slots.md) |
+| 2.4、2.6 预约安排与管理操作 | 页面和 API 共用查询，通过、驳回和取消接入 B 的共享状态服务。D 对照「我的预约」验证两端预约 ID、状态和历史记录一致。 | [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [D 的联调记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/10#issuecomment-7580602891) |
+| 2.7 关闭时段 | 关闭与预约共用写事务机制。D 分别验证关闭先取得写锁和预约先取得写锁，逐项核对响应码、时段状态和有效预约数量。 | [2.7 规格](spec-2-7-admin-close-slots.md) · [D 的并发验收](https://github.com/lanjiang2121/lab-equipment-booking/pull/11#issuecomment-7581141888) |
 
 ## 工作流与证据索引
 
@@ -46,5 +63,5 @@
 
 ### 组员仍需补充的原始信息
 
-- A、B 的更早工作请按当时会话核对模型。C 的模型和关键会话证据仍由 C 补充。D 的 SCNet-Max 来源为本人声明。若阶段内使用多个模型，可按阶段分别记录。
+- A、B 的更早工作请按当时会话核对模型。C 的关键会话见上文，历史模型版本待按当时会话核对。D 的 SCNet-Max 来源为本人声明。若阶段内使用多个模型，可按阶段分别记录。
 - 每段建议附工作流、对应故事、人工采纳或修改的地方、PR 或提交、验收证据。原始聊天仅保留与作业有关的段落，遮去个人信息、私人素材和凭据。
