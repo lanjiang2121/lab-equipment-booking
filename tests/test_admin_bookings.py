@@ -6,7 +6,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import UTC, datetime
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
@@ -118,6 +118,50 @@ class AdminBookingScheduleTests(unittest.TestCase):
         self.assertIn('<option value="99" selected>器材 #99（不可用）</option>', page.text)
         self.assertIn('href="/admin/bookings?equipment_id=2"', client.get("/admin?equipment_id=2").text)
         self.assertIn('href="/admin?equipment_id=2"', client.get(PAGE + "?equipment_id=2").text)
+
+    def test_selected_equipment_pending_shortcut_reuses_read_only_schedule(self):
+        with closing(connect(self.database)) as db:
+            db.execute("INSERT INTO slots VALUES (23, 2, ?, ?, 'OPEN', 0)",
+                       (START + 7200, START + 10800))
+            db.execute("INSERT INTO bookings VALUES (55,23,3,'PENDING',0,0,3)")
+
+        admin = self.client()
+        before = self.snapshot()
+        for url, equipment_id, expected, all_statuses in (
+            ("/admin?equipment_id=1", 1, [51], [51, 53]),
+            ("/admin?equipment_id=2", 2, [55], [52, 54, 55]),
+            ("/admin", 1, [51], [51, 53, 52, 54, 55]),
+        ):
+            with self.subTest(url=url):
+                dashboard = admin.get(url)
+                match = re.search(r'<a href="([^"]+)">查看本器材待审批</a>', dashboard.text)
+                self.assertIsNotNone(match, "器材管理页缺少待审批快捷入口")
+                shortcut = unescape(match[1])
+                self.assertEqual(shortcut, f"{PAGE}?equipment_id={equipment_id}&status=PENDING")
+                page = admin.get(shortcut)
+                self.assertEqual(page.status_code, 200)
+                self.assertEqual(self.page_ids(page), expected)
+                self.assertIn('<option value="PENDING" selected>', page.text)
+                self.assertEqual(self.client(2).get(shortcut).status_code, 403)
+                self.assertEqual(self.client(None).get(shortcut).location, "/login")
+                ordinary = re.search(r'<a href="([^"]+)">查看预约安排</a>', dashboard.text)
+                self.assertIsNotNone(ordinary)
+                self.assertEqual(self.page_ids(admin.get(unescape(ordinary[1]))), all_statuses)
+        self.assertEqual(self.snapshot(), before)
+
+        self.assertEqual(admin.post(f"{API}/51/approve", json={}, headers=TOKEN).status_code, 200)
+        after_approval = self.snapshot()
+        page = admin.get(PAGE, query_string={"equipment_id": 1, "status": "PENDING"})
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(self.page_ids(page), [])
+        self.assertIn("暂无符合条件的预约", page.text)
+        self.assertEqual(self.page_ids(admin.get(PAGE, query_string={"equipment_id": 1})), [51, 53])
+        self.assertEqual(self.snapshot(), after_approval)
+        self.assertNotIn("查看本器材待审批", admin.get("/admin?equipment_id=99").text)
+
+        with closing(connect(self.database)) as db:
+            db.executescript("DELETE FROM bookings; DELETE FROM slots; DELETE FROM equipment;")
+        self.assertNotIn("查看本器材待审批", admin.get("/admin").text)
 
     def test_invalid_filters_are_rejected_without_showing_unfiltered_records(self):
         client = self.client()
