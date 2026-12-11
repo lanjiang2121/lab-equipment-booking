@@ -49,7 +49,7 @@ $env:BOOKING_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(
 
 已安装 Node.js 时，可用 `node --test tests/admin-actions.test.js` 复验管理页的提交与刷新逻辑。
 
-点击「查看预约安排」进入 `/admin/bookings`。可以按器材、预约状态或两者组合筛选。管理员 API `GET /api/admin/bookings` 支持相同的 `equipment_id` 与 `status` 参数。
+点击「查看预约安排」进入 `/admin/bookings`。可以按器材、预约状态或两者组合筛选。器材管理页的「查看本器材待审批」直接打开当前器材的待审批列表。管理员 API `GET /api/admin/bookings` 支持相同的 `equipment_id` 与 `status` 参数。
 
 在预约安排中，管理员可通过、驳回或取消待审批的预约，也可取消已通过的预约。提交后页面保留当前筛选并提示结果。处于使用时段的预约由服务端拒绝取消。
 
@@ -95,17 +95,18 @@ node --test tests/admin-actions.test.js
 | 设计与规约 | [架构决策](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [接口约定](_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](_bmad-output/project-context.md) |
 | 敏捷过程 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划](_bmad-output/planning-artifacts/sprint-plan.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
 | 证据与回顾 | [人机决策日志](decision-log.md) · [NFR 验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) · [项目回顾](retrospective.md) |
+| 实验 B 与 AI 证据 | [自拟变更 CR-B01](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [专项复验](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [模型与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md) |
 
 ## AI 使用声明与模型版本
 
 本仓库按 BMad Method 6.12.4 的流程产出规划与实施文档，AI 参与范围、模型版本和复核方式如下。
 
 - **工具链**：BMad Method 6.12.4，技能安装于 `.agents/skills`（`--tools codex`），产物统一写入 `_bmad-output/`。
-- **工具与模型版本**：D 模块记录了 SCNet 客户端和 SCNet-Max。A 的启动规划与组长复核使用 OpenAI Codex，具体模型以各会话记录为准。B、C 及其余会话的模型版本由实际操作者核对补充。
+- **工具与模型版本**：本轮实验 B 使用 OpenAI Codex，会话配置为 `gpt-6.2-sol`。D 自报使用 SCNet 客户端和 SCNet-Max。A 的早期会话及 B、C 的工具或模型明细以各自记录为准。 [已核实记录与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md)
 - **AI 参与的环节**：故事拆分与验收条件起草、实现方案对比、测试用例生成、评审意见整理、验收记录初稿。
 - **人工把关**：状态机语义、错误码、页面文案与合并冲突由对应模块成员逐条复核；任何 AI 生成的用例必须在本机跑通、结果写入提交后才计入验收。
 - **可追溯的记录**：
-  - [`decision-log.md`](decision-log.md)：24 条五要素决策记录，其中 19 条否决或实质修改了 AI 建议。
+  - [`decision-log.md`](decision-log.md)：既有人机决策及本轮自拟变更的范围取舍和复验证据。
   - `_bmad-output/implementation-artifacts/spec-3-*.md`：每条故事的意图、验收断言、代码位置与验证命令。
   - [`acceptance-record-v1.md`](_bmad-output/implementation-artifacts/acceptance-record-v1.md)：NFR-01 权限与 NFR-02 状态一致性的逐场景证据，标注被测提交号。
-- **演示录屏**：[共享器材预约演示](demo/lab-equipment-demo.mp4)，9 分 45 秒。画面来自本地样例库的实际浏览器操作与 GitHub 产物讲解，使用 Windows 中文合成配音。录制时 PR #13 仍在评审。
+- **演示录屏**：[共享器材预约演示](demo/lab-equipment-demo.mp4)，9 分 45 秒。画面来自本地样例库的实际浏览器操作与 GitHub 产物讲解，使用 Windows 中文合成配音。录制时 PR #13 仍在评审。实验 B 的新入口在视频录制后实现，见专项复验。
