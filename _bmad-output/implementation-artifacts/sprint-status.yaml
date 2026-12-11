@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-04-2026 17:09
-last_updated: 12-11-2026 13:44
+last_updated: 12-11-2026 21:15
 project: BMAD-sprint
 project_key: NOKEY
 tracking_system: file-system
@@ -37,6 +37,7 @@ story_location: _bmad-output/implementation-artifacts
 # 2026-12-10，按已合并 PR #4、#7、#9–#12 和待评审的 PR #13 核对。
 # 2026-12-11，CR-B01 故事 2.8 的实现与回归已通过，待评审。
 # 2026-12-11 最终候选 cbd6469a78 回归通过。PR #13 已合并，3.1～3.6 完成。2.8 随 PR #14 待评审。
+# 2026-12-11，PR #14 的故事 2.8 已完成评审与验收。
 development_status:
   epic-1: done
   1-1-共享连接-事务和可约判定: done
@@ -48,7 +49,7 @@ development_status:
   1-7-查询当前可约时段: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   2-1-提交预约并立即占用: done
   2-2-学生取消与旧请求重放: done
   2-3-从器材页面提交预约: done
@@ -56,7 +57,7 @@ development_status:
   2-5-共享审批-驳回和管理员取消服务: done
   2-6-接入正式管理员审批-驳回和取消入口: done
   2-7-管理员关闭时段: done
-  2-8-查看当前器材的待审批预约: review
+  2-8-查看当前器材的待审批预约: done
   epic-2-retrospective: optional
 
   epic-3: done

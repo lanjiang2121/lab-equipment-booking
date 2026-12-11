@@ -1,16 +1,16 @@
 # 首版项目回顾
 
-2026-12-11 更新。最终交付候选 [`cbd6469a78`](https://github.com/lanjiang2121/lab-equipment-booking/commit/cbd6469a7835d85d520ee35561729f47678f40dd) 包含 D 模块、B 方联调修复和实验 B。两项课程实验的素材状态见下文。
+2026-12-11 更新。最终验收快照为 [`6acf74ca`](https://github.com/lanjiang2121/lab-equipment-booking/commit/6acf74caee2e6f9953c1bb7137059f13a888a6b9)，覆盖四模块、实验 B 和 D 的 3.5 补测。实验 A 的对照结果见下文。
 
 ## 交付度量
 
 | 度量 | 结果 | 证据 |
 | --- | --- | --- |
-| 故事数量与状态 | 3 个史诗、21 个故事。已合并 20 个，实验 B 的故事 2.8 待交付评审。 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
+| 故事数量与状态 | 3 个史诗、21 个故事，提交前验收后均标为 `done`。 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
 | 架构与实现约束 | 7 条架构决策，10 条可检查的实现规则。 | [架构](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [规约](_bmad-output/project-context.md) |
 | 需求覆盖 | 12 项功能需求和 2 项非功能需求。权限和状态一致性都有整站用例。 | [PRD](_bmad-output/planning-artifacts/prds/prd-BMAD-2026-12-03/prd.md) · [验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) |
 | 人机判断 | 历史基线收录 24 条，作者标注其中 19 条涉及否决或实质修改。另有 D-025 自拟实验记录。 | [决策日志](decision-log.md) |
-| 交付候选回归 | 122 项常规测试（101 个子测试）、9 项浏览器测试（5 个子测试）和 3 项 Node.js 测试全部通过。在干净快照验证样例库、登录和关键页面。 | [最终交付候选复验](_bmad-output/implementation-artifacts/acceptance-record-v1.md#7-最终交付候选复验) |
+| 提交前回归 | 122 项常规测试（101 个子测试）、9 项浏览器测试（5 个子测试）和 3 项 Node.js 测试通过。干净快照也通过样例库初始化、登录及权限验证。 | [提交前验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收) |
 
 ## 实验 A · 规划深度对照
 
@@ -44,11 +44,11 @@ D 在决策 D-016 中把 3.5（并发事务验收）和 3.6（权限验收）列
 | 架构与质量 | 筛选通过现有路由和 SQLite 查询完成。专项用例检验两个器材的隔离、审批后移出、403、登录跳转及读前后数据一致，对应 NFR-01、NFR-02。 |
 | 范围取舍 | 接受只读快捷入口，延后工作台与提醒，舍弃改写现有默认筛选。截止前把改动控制在一个模板入口和验收链内。 |
 | 工作量与收益 | 提案预估 45–75 分钟，含确认、实施和回归。保留了提交顺序和测试耗时，人时未单独计量。按界面流程，快捷入口省去预约安排页上的一次状态选择和提交。没有用户实地用量数据。 |
-| 实际结果 | 基线专项测试因入口缺失而失败，实现后通过。常规回归 121 passed, 101 subtests passed in 36.39s。浏览器回归 8 passed, 3 subtests passed in 18.92s。Node ℹ pass 3，ℹ fail 0。新故事进入 review。 |
+| 实际结果 | 基线专项测试因入口缺失而失败，实现后通过。常规回归 121 passed, 101 subtests passed in 36.39s。浏览器回归 8 passed, 3 subtests passed in 18.92s。Node ℹ pass 3，ℹ fail 0。该轮验证后进入 `review`。提交前复验通过，状态已更新为 `done`。 |
 
 [前后测试与复验命令](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [范围取舍](decision-log.md#d-025-2026-12-11-实验-b-保留原预约安排并增加待审批快捷入口)
 
-本轮合并后的整站复验在 `cbd6469a78` 继续覆盖快捷入口及 B 的慢请求筛选保护，见[最终交付候选复验](_bmad-output/implementation-artifacts/acceptance-record-v1.md#7-最终交付候选复验)。
+故事 2.8 已通过 B、C 复核。[提交前验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收)同时覆盖待审批入口、B 的慢请求筛选保护及 D 的并发断言补强。
 
 ## 已观察到的取舍
 

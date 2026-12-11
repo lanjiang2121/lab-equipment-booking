@@ -119,3 +119,16 @@ PR #13 的组长评审覆盖 `d5d9faf`。随后本地整合当时的 `main`（`8
 复验命令：`uv run --no-project --python 3.12 --with-requirements requirements-dev.txt python -m pytest tests --ignore=tests/browser -q`、`uv run --no-project --python 3.12 --with-requirements requirements-dev.txt python -m pytest tests/browser -q` 和 `node --test tests/admin-actions.test.js`。
 
 B 对 3.5 的补强建议仍保留在 [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) 和 B 方复核记录中。现有整站并发套件通过，建议增加的三端读回和完整快照断言以其后实际提交为准。
+
+## 8. 提交前验收
+
+2026-12-11（北京时间）。最终被测提交为 [`6acf74ca`](https://github.com/lanjiang2121/lab-equipment-booking/commit/6acf74caee2e6f9953c1bb7137059f13a888a6b9)。在 PR #14 收录实验 A 后，带入 D 的 [3.5 补测提交 `00ae1b4`](https://github.com/lanjiang2121/lab-equipment-booking/commit/00ae1b467ef808843ade30914537c0985ed3cb64)，根据 B 的评审意见补齐并发结束后的读回和写锁超时完整行断言。本次保留 B、C 对故事 2.8 的通过意见，C 提出的慢请求期间快捷链接仍可跳转为非阻塞建议，列作后续改进。
+
+| 项目 | 实测结果 |
+| --- | --- |
+| 常规 Python 回归 | 122 项通过，另有 101 个子测试通过 |
+| 浏览器回归 | 9 项通过，另有 5 个子测试通过 |
+| 管理页 Node.js 回归 | 3 项通过 |
+| 干净快照 HTTP 复验 | 样例库初始化、首页、学生与管理员登录、「我的预约」、待审批空结果，以及学生访问管理入口返回 403 均通过 |
+
+测试沿用第 7 节命令。随后提交仅整理交付记录、README 和冲刺状态。故事 2.8 已通过 B、C 复核和提交前回归，更新冲刺计划为 21 条完成。实验 A 的对照数据及限制见[项目回顾](../../retrospective.md#实验-a--规划深度对照)。
