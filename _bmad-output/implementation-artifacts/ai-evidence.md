@@ -8,7 +8,7 @@
 | A／组长 · 早期规划及 A 模块 | 已知使用 Codex。历史模型由该会话记录或成员确认 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [PRD 工作流记录](../planning-artifacts/prds/prd-BMAD-2026-12-03/.memlog.md) · [A 模块 PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) |
 | B · 架构、预约回归与交叉评审 | OpenAI Codex，通过 BMAD 架构、实现与代码评审工作流，使用 GitHub 插件核对仓库。下文所摘的方案 A 确认及 12 月 11 日 B 方评审会话配置为 `gpt-6.2-sol`。更早架构回合的精确模型版本待核实。 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [B 架构与预约 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [B 决策与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [B 联调修复 PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C · 宿主与管理端 | OpenAI Codex，用于 PR 复核、修复补丁和 Git 操作排查。历史模型版本待 C 核对。 | [C 的关键会话与交付证据](#c-的关键会话与交付证据) · [PR #7 修复与复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) |
-| D · 我的预约和验收 | D 在仓库中自报使用 SCNet 客户端与 SCNet-Max | [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) |
+| D · 我的预约、整站验收与实验 A | SCNet 客户端内置智能体，模型 `SCNet-Max`；BMAD 6.12.4 的 `bmad-build`、`bmad-dev-story`、`bmad-retrospective` 产出规格、实现与回顾 | [D 的关键会话与交付证据](#d-的关键会话与交付证据) · [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) · [决策日志](../../decision-log.md) |
 
 ## 关键会话摘录
 
@@ -43,6 +43,46 @@
 | 2.4、2.6 预约安排与管理操作 | 页面和 API 共用查询，通过、驳回和取消接入 B 的共享状态服务。D 对照「我的预约」验证两端预约 ID、状态和历史记录一致。 | [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [D 的联调记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/10#issuecomment-7580602891) |
 | 2.7 关闭时段 | 关闭与预约共用写事务机制。D 分别验证关闭先取得写锁和预约先取得写锁，逐项核对响应码、时段状态和有效预约数量。 | [2.7 规格](spec-2-7-admin-close-slots.md) · [D 的并发验收](https://github.com/lanjiang2121/lab-equipment-booking/pull/11#issuecomment-7581141888) |
 
+## D 的关键会话与交付证据
+
+D 的 6 个故事（3.1–3.6）与整站验收均由 **SCNet 客户端内置智能体**完成，模型版本为 `SCNet-Max`，与仓库 README 的「AI 使用声明与模型版本」一致；原始会话未导出，可按提交、决策日志与 PR 记录核对。工具链是 BMAD 6.12.4：`bmad-build` 产出 `spec-3-1`～`spec-3-6` 并直接落到实现与用例，`bmad-dev-story` 逐故事执行，`bmad-retrospective` 用于交付回顾。每个故事一个提交、规格与代码同提交（D-017）。
+
+### AI 提议被否决或实质修改的四例
+
+| 决策 | AI 的原提议 | D 的判断 | 可查证结果 |
+| --- | --- | --- | --- |
+| D-003 | 预约状态只保留 PENDING／APPROVED／CANCELLED | 否决，补 `REJECTED` 成四态 | 驳回释放占用且保留历史，见 [状态验收](../../tests/test_acceptance_business_states.py) |
+| D-007 | 未登录访问受保护页面断言 303 | 否决自己的断言改为 302，且不为一个断言改动 C 的 `auth.py` | 与 C 的登录跳转一致，见 [决策日志](../../decision-log.md) |
+| D-021 | 页面 403 用例用 `str(booking_id)` 断言页面内容 | 否决：初版命中了 CSS 里的 `2rem`，是假失败。改为只断言语义 | [权限验收](../../tests/test_acceptance_permissions.py) 4 例 / 8 subtests |
+| D-022 | 以本机跑通测试作为首版验收 | 否决：改为干净克隆按 README 真实启动，记录状态码与跳转 | [首版验收](acceptance-record-v1.md) |
+
+同类的还有 D-023（浏览器用例改用 Playwright 自带 chromium，不依赖本机 Chrome）与 D-024（浏览器用例不进常规回归）。决策日志 24 条中，19 条属于否决或实质修改智能体输出。
+
+### D 的故事与验收证据
+
+| 故事 | 交付 | 证据 |
+| --- | --- | --- |
+| 3.1 查看本人预约 | `app/me.py`、`me/bookings.html`、`me-bookings.js`，10 例 | 提交 `91f69ca` · [规格](spec-3-1-my-bookings.md) |
+| 3.2 取消本人待审批预约 | 页面取消调 B 的 `POST /api/bookings/<id>/cancel`，10 例 | `c1feea1` · [规格](spec-3-2-my-bookings-cancel.md) |
+| 3.3 四模块联调 | 开放→查询→提交→查看→取消→重约，2 例；补 C 管理页「查询器材」入口 | `05a658e` · [规格](spec-3-3-four-module-integration.md) |
+| 3.4 业务状态 | 九条断言一条一用例，9 例 | `1f9c665` · [规格](spec-3-4-business-state-acceptance.md) |
+| 3.5 并发与事务 | 复用 B 的 Barrier 与 trace 锁序手法，6 例 | `0ac90d6` · [规格](spec-3-5-concurrency-acceptance.md) |
+| 3.6 权限 | 4 例 / 8 subtests，页面 403 只断言语义 | `7dc21b1` · [规格](spec-3-6-permission-acceptance.md) |
+| 浏览器级 | 提交、取消、重约、过期页 409，3 例（自带 chromium） | `1273c67` |
+
+常规回归 119 项 + 98 子断言、浏览器 3 项通过，记录在 [首版验收](acceptance-record-v1.md)；B 复核后补断言的分支复跑为 125 项 + 100 子断言（含对照实验文件）。
+
+### 实验 A · 规划深度对照的执行记录
+
+- **对照范围**：按 D-016 锁定 3.5 与 3.6（都是只读验收、都走现成 HTTP 入口），否掉 3.1+3.5 的一写一读组合，理由是一写一读的工作量与认知负荷不可比。
+- **X 路径（完整 BMAD）**：`spec-3-5` → `tests/test_acceptance_concurrency.py` 6 例，提交 `0ac90d6`。
+- **Y 路径（直接实现）**：另开会话，只投喂需求描述，禁止读取 `_bmad-output/`、`decision-log.md`、`project-context.md` 与 X 的并发用例，允许读 `app/` 与其它测试。产出 `tests/test_concurrent_acceptance.py`（473 行、6 例），复跑 6 passed / 2 subtests / 19.21 秒，连跑三轮一致，`app/` 未改。
+- **同口径评审**：Y 走与 X 相同的 review lens，0 条变更请求，2 条非阻塞建议（冗余错误码；`sleep(3.4)` 硬编码耦合 `connect` 的 `timeout=3.0`）。
+- **五项指标**：会话数 1/1、首轮评审通过率 1/1、违反 PC 0/0、与 ADR 冲突 0/0、返工故事数 0/0，差值全为零。
+- **结论**：3.5 的「规范」就是 `app/` 里已写好的错误码、事务边界与 `timeout=3.0`，`project-context` 的 PC-03、PC-05、PC-08 未提供额外约束；规划产物在这类「实现已完成、只剩验收代码」的故事上边际价值接近零。该结论不外推到 3.1、3.2 这类从零实现的故事。
+- **测量限制**：同一模型、同一宿主、同日完成；但 Y 可读 `app/` 与其它测试，仓库既有实现构成对照组的知识来源，且 Y 的锁内暂停手法与 X 同构，属该架构下的收敛解，不构成抄袭；单故事样本，不构成统计结论。
+- **后续**：B 在 PR #13 复核中要求补齐三端视图断言与整行快照，改动落在 `00ae1b4`；因 #13 已于 `d5d9faf` 合并，该提交另行提补丁 PR。
+
 ## 工作流与证据索引
 
 下表保留 AI 介入、人工判断和最终产物之间的对应关系。会话来源以项目记录、参与者自报和仓库证据为准。每个回合的模型版本按当时界面或记录核实。
@@ -63,5 +103,5 @@
 
 ### 组员仍需补充的原始信息
 
-- A、B 的更早工作请按当时会话核对模型。C 的关键会话见上文，历史模型版本待按当时会话核对。D 的 SCNet-Max 来源为本人声明。若阶段内使用多个模型，可按阶段分别记录。
+- A、B 的更早工作请按当时会话核对模型。C 的关键会话见上文，历史模型版本待按当时会话核对。D 的模型与工作流见「D 的关键会话与交付证据」，原始会话未导出，可按提交、决策日志与 PR 核对。若阶段内使用多个模型，可按阶段分别记录。
 - 每段建议附工作流、对应故事、人工采纳或修改的地方、PR 或提交、验收证据。原始聊天仅保留与作业有关的段落，遮去个人信息、私人素材和凭据。
