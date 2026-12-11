@@ -111,4 +111,4 @@ node --test tests/admin-actions.test.js
   - [`decision-log.md`](decision-log.md)：既有人机决策及本轮自拟变更的范围取舍和复验证据。
   - `_bmad-output/implementation-artifacts/spec-3-*.md`：每条故事的意图、验收断言、代码位置与验证命令。
   - [`acceptance-record-v1.md`](_bmad-output/implementation-artifacts/acceptance-record-v1.md)：NFR-01 权限与 NFR-02 状态一致性的逐场景证据，标注被测提交号。
-- **演示录屏**：[共享器材预约演示](demo/lab-equipment-demo.mp4)，9 分 45 秒。画面来自本地样例库的实际浏览器操作与 GitHub 产物讲解，使用 Windows 中文合成配音。录制时 PR #13 仍在评审。实验 B 的新入口在视频录制后实现，见专项复验。
+- **演示录屏**：[共享器材预约演示](demo/lab-equipment-demo.mp4)，10 分 11 秒。保留本地预约闭环，更新最终冲刺与验收数据、待审批快捷入口，以及实验 A、B 的结果。配音使用 Windows 中文合成语音。
