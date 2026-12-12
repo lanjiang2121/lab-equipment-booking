@@ -5,12 +5,14 @@
 | 成员或工作 | 已核实的工具与模型 | 可查证的记录 |
 | --- | --- | --- |
 | A／组长 · 本轮实验 B | OpenAI Codex，本次会话配置为 `gpt-6.2-sol` | 本页摘录、[提案 CR-B01](../planning-artifacts/sprint-change-proposal-2026-12-11.md)和[故事 2.8 复验](spec-2-8-pending-booking-shortcut.md) |
-| A／组长 · 早期规划及 A 模块 | 已知使用 Codex。历史模型由该会话记录或成员确认 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [PRD 工作流记录](../planning-artifacts/prds/prd-BMAD-2026-12-03/.memlog.md) · [A 模块 PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) |
+| A／组长 · 早期规划及 A 模块 | OpenAI Codex。启动检查、PRD、架构、拆故事、冲刺规划及故事 1.4、1.7 与 2.3 的 Build 会话显示模型配置为 `gpt-6.2-sol`。 | [Build 对话与评审原文](build-chat-evidence.md) · [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [PRD 工作流记录](../planning-artifacts/prds/prd-BMAD-2026-12-03/.memlog.md) · [A 模块 PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) |
 | B · 架构、预约回归与交叉评审 | OpenAI Codex，通过 BMAD 架构、实现与代码评审工作流，使用 GitHub 插件核对仓库。下文所摘的方案 A 确认及 12 月 11 日 B 方评审会话配置为 `gpt-6.2-sol`。更早架构回合的精确模型版本待核实。 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [B 架构与预约 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [B 决策与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [B 联调修复 PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C · 宿主与管理端 | OpenAI Codex，用于 PR 复核、修复补丁和 Git 操作排查。历史模型版本待 C 核对。 | [C 的关键会话与交付证据](#c-的关键会话与交付证据) · [PR #7 修复与复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) |
-| D · 我的预约、整站验收与实验 A | SCNet 客户端内置智能体，模型 `SCNet-Max`；BMAD 6.12.4 的 `bmad-build`、`bmad-dev-story`、`bmad-retrospective` 产出规格、实现与回顾。决策日志 40 条中 27 条属于 D，其中 22 条是否决或实质修改智能体输出 | [D 的关键会话与交付证据](#d-的关键会话与交付证据) · [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) · [决策日志](../../decision-log.md) |
+| D · 我的预约、整站验收与实验 A | SCNet 客户端内置智能体，模型 `SCNet-Max`；BMAD 6.12.4 的 `bmad-build`、`bmad-dev-story`、`bmad-retrospective` 产出规格、实现与回顾。D 记录 27 条，其中 22 条由 D 标为否决或实质修改智能体输出 | [D 的关键会话与交付证据](#d-的关键会话与交付证据) · [D 集成 PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [首版验收](acceptance-record-v1.md) · [决策日志](../../decision-log.md) |
 
 ## 关键会话摘录
+
+[Build 对话与评审原文](build-chat-evidence.md)保留 A 的实施指示、Codex 的提案与自查，以及 C 要求修改器材查询入口并随后复审通过的 GitHub 原文。
 
 **2026-12-11，变更来源。** 组长说「老师没给具体要求我们就自己做，记得做好相关记录留好证据。」组长另要求完成真实场景、范围外和 AI 证据记录。
 
@@ -56,7 +58,7 @@ D 的 6 个故事（3.1–3.6）与整站验收均由 **SCNet 客户端内置智
 | D-021 | 页面 403 用例用 `str(booking_id)` 断言页面内容 | 否决：初版命中了 CSS 里的 `2rem`，是假失败。改为只断言语义 | [权限验收](../../tests/test_acceptance_permissions.py) 4 例 / 8 subtests |
 | D-022 | 以本机跑通测试作为首版验收 | 否决：改为干净克隆按 README 真实启动，记录状态码与跳转 | [首版验收](acceptance-record-v1.md) |
 
-同类的还有 D-023（浏览器用例改用 Playwright 自带 chromium，不依赖本机 Chrome）与 D-024（浏览器用例不进常规回归）。决策日志共 40 条：D 27 条（D-001～D-024、D-038～D-040）、C 12 条（D-026～D-037）、组长记录实验 B 1 条（D-025）。D 的 27 条中，22 条属于否决或实质修改智能体输出。
+同类的还有 D-023（浏览器用例改用 Playwright 自带 chromium，不依赖本机 Chrome）与 D-024（浏览器用例不进常规回归）。成员分布与累计数量见[根目录决策日志](../../decision-log.md)。D 的记录为 D-001～D-024、D-038～D-040。D 的 27 条中，22 条属于否决或实质修改智能体输出。
 
 ### D 的故事与验收证据
 
