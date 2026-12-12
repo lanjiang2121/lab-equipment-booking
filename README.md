@@ -6,7 +6,7 @@
 
 | 编号 | 成员 | 主要职责 | 交付记录 |
 | --- | --- | --- | --- |
-| A | 江永岚（组长） | 发起项目并统筹四人分工。主责产品简报、PRD 定稿、史诗与故事拆分、就绪检查和冲刺规划。实现器材列表、可约时段查询与预约页面（1.4、1.7、2.3），组织实验 B、交叉复验与最终交付。 | [启动 Issue #1](https://github.com/lanjiang2121/lab-equipment-booking/issues/1) · [简报 #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) · [PRD #3](https://github.com/lanjiang2121/lab-equipment-booking/pull/3) · [史诗与冲刺 #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5) · [实现 #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) · [交付 #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14) |
+| A | 江永岚（组长） | 发起项目并统筹四人分工。主责产品简报、PRD 定稿、史诗与故事拆分、就绪检查和冲刺规划。实现器材列表、可约时段查询与预约页面（1.4、1.7、2.3），组织实验 B 和交叉复验，负责汇总四位成员的课程产物、编排交付索引及提交最终交付。 | [启动 Issue #1](https://github.com/lanjiang2121/lab-equipment-booking/issues/1) · [简报 #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) · [PRD #3](https://github.com/lanjiang2121/lab-equipment-booking/pull/3) · [史诗与冲刺 #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5) · [实现 #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) · [交付 #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14) |
 | B | 张建鑫 | 维护共享预约服务与事务，实现提交、学生取消及供管理端调用的审批服务（1.1、2.1、2.2、2.5）。汇总架构与接口约定，复核联调。 | [架构与实现 #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [联调交接 #6](https://github.com/lanjiang2121/lab-equipment-booking/pull/6) · [状态服务复验 #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [联调修复 #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C | 李绍光 | 维护 Flask 应用入口、样例库初始化及登录会话（1.2、1.3）。实现管理员器材与时段管理、预约安排、审批／驳回／取消入口和关闭时段（1.5、1.6、2.4、2.6、2.7）。 | [PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [PR #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [PR #11](https://github.com/lanjiang2121/lab-equipment-booking/pull/11) |
 | D | 陈晋松 | 实现「我的预约」和学生取消入口（3.1、3.2）。负责四模块整站验收、并发和权限补测（3.3–3.6），整理实验 A 对照记录。 | [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
@@ -21,6 +21,8 @@
 | [PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) | B · 张建鑫 | 汇总七条架构决策与接口约定，交付共享预约、取消、状态服务及事务测试。 |
 | [PR #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5) | A · 江永岚 | 基于定稿 PRD 和共享架构，将首版拆成「器材与时段」「预约与审批」「我的预约与集成验收」三个史诗、20 条故事。为每条故事明确主责、依赖与可测试断言，确定 14 个首次联调必需项。完成就绪检查并提交冲刺计划和初始状态。实验 B 后新增故事 2.8，最终共 21 条。 |
 | [PR #6](https://github.com/lanjiang2121/lab-equipment-booking/pull/6) | B · 张建鑫 | 在预约模块说明中补齐 A、C、D 接入所需的共享数据库、接口与 ID、事务边界、冲突码和联调步骤。 |
+
+A 在交付阶段汇集四位成员的规划与实施文件，整理 README 的交付索引，将决策日志、整站验收、AI 使用证据、实验 A/B 回顾和演示录屏汇入同一仓库。[最终交付 PR #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14)
 
 A 在拆故事时逐条对照已有 B 模块、架构主干和接口契约。就绪检查将 B 的四项已合入能力和 24 项模块测试记入基线，正式登录与四模块联调留给后续真实验证。[史诗与故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划与就绪检查](_bmad-output/planning-artifacts/sprint-plan.md) · [四位成员的决策索引](decision-log.md#四位成员的决策索引)
 
