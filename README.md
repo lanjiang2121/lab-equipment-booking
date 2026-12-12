@@ -50,7 +50,7 @@ npx.cmd --yes bmad-method@6.12.4 install --yes --modules bmm --tools codex --com
 
 ## 我和 BMAD 智能体的交互过程
 
-以下先记录组长江永岚在需求、规划、实现和交付中如何给智能体提供约束、确认输出并核对结果，随后是成员陈晋松在 D 模块与整站验收中的交互过程。
+以下由江永岚、李绍光和陈晋松分别记录如何向智能体说明需求、评审实现并验证结果。
 
 ### A · 江永岚（组长）
 
@@ -58,6 +58,13 @@ npx.cmd --yes bmad-method@6.12.4 install --yes --modules bmm --tools codex --com
 2. **架构与拆分。** 把定稿 PRD、B 汇总的共用架构和接口约定交给拆故事与冲刺规划工作流。我确认 3 个史诗、20 条初始故事和 14 个首次联调必需项，请智能体保留主责、依赖和可测试断言，并明确区分 B 模块测试和四模块联调的进度。[架构 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [规划 PR #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5)
 3. **开发与人工评审。** 用 bmad-build 实现 A 的故事 1.4、1.7 和 2.3。我要求沿用共享接口，预约冲突时刷新时段并由学生重选。C 发现初版查询链接只在临时落地页，请求将它移到管理员实际进入的页面。修订后复查了管理员入口与关闭时段后的学生查询结果。[Build 对话和原始评审](_bmad-output/implementation-artifacts/build-chat-evidence.md) · [对应决策](decision-log.md#d-035-2026-12-10-c-对器材查询联调先要求修改后接受)
 4. **变更与验收。** 实验 B 使用小组自拟的 CR-B01。我先用 bmad-correct-course 核对影响，再实现和验证 2.8「查看当前器材的待审批预约」。D 完成实验 A 对照与整站验收，我汇总四位成员的产物。最终 21 条故事均完成。C 后续复验通过 122 项 Python 测试和 3 项管理页 JavaScript 测试。[项目回顾](retrospective.md) · [C 的复验](https://github.com/lanjiang2121/lab-equipment-booking/pull/24)
+
+### C · 李绍光
+
+1. **架构与接口。** 我先整理四个模块共用的接口约定和 7 条架构决策草稿，交给 B 在 `bmad-architecture` 工作流中汇总。我和 B 约定，管理员端与学生端共用一套预约服务，审批、驳回和取消都由同一处校验预约状态。[架构决策](_bmad-output/planning-artifacts/architecture/booking/architecture.md)
+2. **开发与自查。** 我在 Codex 中用 `bmad-build` 从故事 1.2 开始搭建 Flask 应用，要求四个模块共用一个数据库，重复初始化时保留已有数据和密码。随后完成登录、器材登记、时段开放、预约查询与处理、时段关闭。7 条故事的规格都记录了验收条件、实现和评审结果。[故事 1.2](_bmad-output/implementation-artifacts/spec-1-2-app-bootstrap.md) · [7 条故事记录](_bmad-output/implementation-artifacts/ai-evidence.md#c-的故事与联调记录)
+3. **修复与联调。** A 发现旧库能初始化，驳回预约时却报错。我请 Codex 复核，确认旧表不支持“已驳回”状态。我采用初始化前检查表结构的补丁，验证不兼容的旧库原样保留、新库能正常驳回。处理故事 2.7 时，我把占用检查和关闭时段放进同一事务，D 复验了学生先预约和管理员先关闭两种顺序。[旧库修复](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) · [并发验收](https://github.com/lanjiang2121/lab-equipment-booking/pull/11#issuecomment-7581141888)
+4. **交叉评审与变更验收。** 我发现 A 的查询入口只在临时页，要求移到管理员登录后的正式页面，复验通过后才批准。实验 B 中，组长用 `bmad-correct-course` 分析变更影响，我复核了“查看本器材待审批”入口，确认只显示当前器材的申请，审批后该记录从列表移出。最后我整理了 12 条决策，复跑的 122 项 Python 测试和 3 项管理页 JavaScript 测试全部通过。[两轮评审](_bmad-output/implementation-artifacts/build-chat-evidence.md#人工要求修改将查询入口移到正式管理页) · [决策与复验](_bmad-output/implementation-artifacts/ai-evidence.md#c-的跨模块评审与决策)
 
 ### D · 陈晋松
 
