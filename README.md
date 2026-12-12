@@ -2,6 +2,8 @@
 
 四人 BMAD 课程项目。首版支持器材与时段查询、预约与取消、管理员开放时段和处理预约，以及查看我的预约。
 
+[GitHub 公开仓库](https://github.com/lanjiang2121/lab-equipment-booking)
+
 ## 小组分工
 
 | 编号 | 成员 | 主要职责 | 交付记录 |
@@ -45,6 +47,33 @@ npx.cmd --yes bmad-method@6.12.4 install --yes --modules bmm --tools codex --com
 ```
 
 在 Codex 中打开此仓库目录，运行 `$bmad-help`。BMad 规划与实施产物写入 `_bmad-output/`，按实际进度随对应 PR 提交。
+
+## 我和 BMAD 智能体的交互过程
+
+以下记录组长江永岚在需求、规划、实现和交付中如何给智能体提供约束、确认输出并核对结果。
+
+1. **启动与需求。** 先用 bmad-help 检查已有产物，再以产品简报进入快速 PRD。我提供学生和管理员两种角色、首版范围与验收重点。B 在评审中指出三项遗漏，我据此将旧取消请求重放、不同器材同时段预约、学生直接请求管理员入口补入验收条件。[简报 PR #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) · [PRD 评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3#pullrequestreview-6184932984)
+2. **架构与拆分。** 把定稿 PRD、B 汇总的共用架构和接口约定交给拆故事与冲刺规划工作流。我确认 3 个史诗、20 条初始故事和 14 个首次联调必需项，请智能体保留主责、依赖和可测试断言，并明确区分 B 模块测试和四模块联调的进度。[架构 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [规划 PR #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5)
+3. **开发与人工评审。** 用 bmad-build 实现 A 的故事 1.4、1.7 和 2.3。我要求沿用共享接口，预约冲突时刷新时段并由学生重选。C 发现初版查询链接只在临时落地页，请求将它移到管理员实际进入的页面。修订后复查了管理员入口与关闭时段后的学生查询结果。[Build 对话和原始评审](_bmad-output/implementation-artifacts/build-chat-evidence.md) · [对应决策](decision-log.md#d-035-2026-12-10-c-对器材查询联调先要求修改后接受)
+4. **变更与验收。** 实验 B 使用小组自拟的 CR-B01。我先用 bmad-correct-course 核对影响，再实现和验证 2.8「查看当前器材的待审批预约」。D 完成实验 A 对照与整站验收，我汇总四位成员的产物。最终 21 条故事均完成。C 后续复验通过 122 项 Python 测试和 3 项管理页 JavaScript 测试。[项目回顾](retrospective.md) · [C 的复验](https://github.com/lanjiang2121/lab-equipment-booking/pull/24)
+
+## 最终项目文件结构
+
+主分支的主要文件和目录如下。四个模块运行在同一个 Flask 应用中，共用 SQLite 数据库。
+
+| 路径 | 用途 |
+| --- | --- |
+| `README.md`、`README.docx` | 项目说明、BMAD 交互过程、运行与验收入口。 |
+| `app/` | Flask 应用入口、登录与数据库初始化、器材查询、管理员端和「我的预约」。页面模板在 `app/templates/`，脚本在 `app/static/`。 |
+| `booking/` | 共享预约服务、学生接口、预约状态变更和 SQLite 事务。 |
+| `tests/` | 模块与整站回归，覆盖权限、状态一致性和并发。`tests/browser/` 存放浏览器用例。 |
+| `_bmad-output/planning-artifacts/` | 产品简报、PRD、架构与接口契约、史诗与故事、冲刺计划及实验 B 变更提案。 |
+| `_bmad-output/implementation-artifacts/` | 故事规格、冲刺状态、验收记录、AI 与评审证据及线下会议照片。 |
+| `_bmad-output/project-context.md` | 开发和代码评审使用的技术版本与实现规则。 |
+| `decision-log.md`、`decision.md` | 根目录汇总四位成员的决策。B 的完整方案及验证在 D-044，旧路径保留跳转。 |
+| `retrospective.md` | 交付度量、实验 A 的对照结果和实验 B 的影响分析。 |
+| `demo/` | 课程演示录屏。 |
+| `requirements.txt`、`requirements-dev.txt` | 运行依赖与开发测试依赖。 |
 
 ## C 模块 · 应用启动和样例数据库
 
