@@ -114,6 +114,7 @@ node --test tests/admin-actions.test.js
 
 | 产物 | 查看入口 |
 | --- | --- |
+| 课程提交说明 | [Word 版 README](README.docx) |
 | 分析与需求 | [产品简报](_bmad-output/planning-artifacts/briefs/brief-BMAD-2026-12-03/brief.md) · [定稿 PRD](_bmad-output/planning-artifacts/prds/prd-BMAD-2026-12-03/prd.md) |
 | 设计与规约 | [架构决策](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [接口约定](_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](_bmad-output/project-context.md) |
 | 敏捷过程 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划](_bmad-output/planning-artifacts/sprint-plan.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |

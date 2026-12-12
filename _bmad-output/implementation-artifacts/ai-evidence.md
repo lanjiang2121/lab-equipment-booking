@@ -1,6 +1,6 @@
 # AI 使用与关键会话证据
 
-本页记录可核对的工具、模型和实质工作，供课程验收。会话摘录仅保留项目相关片段。
+本页汇总四位成员的工具、模型、关键会话、评审和复验来源。正式决策统一保存在[根目录决策日志](../../decision-log.md#四位成员的决策索引)，可按成员追查判断和验证。
 
 | 成员或工作 | 已核实的工具与模型 | 可查证的记录 |
 | --- | --- | --- |
@@ -25,7 +25,7 @@
 ### B 成员的方案取舍与复验
 
 - **AI 建议（2026-12-05）** 「我的建议是选方案 A：B 维护预约状态服务，C 负责正式管理员入口。」
-- **B 人工决定** 「同意A 帮我把决策写入decision.md 接下来 帮我进行实现 完成后放入我们小组的仓库」。B 选择保留故事 2.5 与 2.6 的责任边界。Codex 更新决策记录并扩展管理员旧请求回归，验证重新预约后重放旧取消返回 `409 BOOKING_STATE_CONFLICT`，新预约仍占用。25 项测试通过。 [决策原文](../../decision.md#决策-1--b-维护预约服务c-接入正式管理员入口) · [已合入的 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
+- **B 人工决定** 「同意A 帮我把决策写入decision.md 接下来 帮我进行实现 完成后放入我们小组的仓库」。B 选择保留故事 2.5 与 2.6 的责任边界。Codex 更新决策记录并扩展管理员旧请求回归，验证重新预约后重放旧取消返回 `409 BOOKING_STATE_CONFLICT`，新预约仍占用。25 项测试通过。 [决策原文](../../decision-log.md#d-044-2026-12-05-b-维护状态服务并由-c-接入管理员路由) · [已合入的 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
 - **后续评审（2026-12-11）** Codex 按 B 的交接范围复验 PR #13 的两组锁序及 `503 DB_BUSY`，并在 GitHub 留下三端读取断言的改进建议。另将大写表名旧库漏检、管理页慢请求可切换筛选的复现及修复证据提交到 PR #15。 [B 方真实评审记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6293477498) · [修复与回归](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)
 
 ## C 的关键会话与交付证据

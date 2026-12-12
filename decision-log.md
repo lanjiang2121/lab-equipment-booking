@@ -15,8 +15,8 @@
 | 成员 | 决策与依据 | 落地及复验 |
 | --- | --- | --- |
 | A · 江永岚（组长） | 老师未下发本组具体变更时，授权采用自拟变更开展实验 B。D-025 记录了 Codex 拟定并实施的具体取舍：保留原入口，复用已有器材与待审批筛选，暂缓工作台和提醒。 | [变更提案](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [故事 2.8 的前后对照](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [A 的 Build 摘录](_bmad-output/implementation-artifacts/build-chat-evidence.md#故事-14查询器材列表) |
-| B · 张建鑫 | 选定方案 A，由 B 维护预约状态服务，C 接入正式管理员入口，避免页面和服务分别维护同一套状态及占用规则。 | [B 的原始决策](decision.md) · [分工与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) |
-| C · 李绍光 | 在应用初始化路径识别不兼容的早期数据库。如果旧表缺少 `REJECTED` 等必需状态，停止初始化并保留原库。 | [C 的应用初始化 PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [旧库回归](tests/test_app_bootstrap.py) · [B 后续补测大写表名](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
+| B · 张建鑫 | 选定方案 A，由 B 维护预约状态服务，C 接入正式管理员入口，避免页面和服务分别维护同一套状态及占用规则。 | [B 的完整决策](#d-044-2026-12-05-b-维护状态服务并由-c-接入管理员路由) · [分工与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) |
+| C · 李绍光 | 在应用初始化路径识别不兼容的早期数据库。如果旧表缺少 `REJECTED` 等必需状态，停止初始化并保留原库。 | [C 的决策与复验](_bmad-output/implementation-artifacts/ai-evidence.md#c-的跨模块评审与决策) · [C 的应用初始化 PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [旧库回归](tests/test_app_bootstrap.py) · [B 后续补测大写表名](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | D · 陈晋松 | 将「已结束」的判定从 `starts_at` 改为 `ends_at`，并保留预约的原状态（D-004）。到达实际结束时刻才追加标记，历史仍能区分审批、取消和驳回。 | [「我的预约」PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [结束时刻与历史回归](tests/test_me_bookings.py) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
 
 ## D-001 2026-12-04 BMAD 版本取仓库 README 口径
@@ -213,7 +213,7 @@
 
 ## B 模块分工的原始记录
 
-B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口，D 用同一套入口验证状态和占用。分工备选与 B 的 25 项模块回归保留在 [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) 和[原始分工决定](decision.md)。正式路由的后续结果见[首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md)。
+B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口，D 用同一套入口验证状态和占用。分工备选与 B 的 25 项模块回归保留在 [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) 和[原始分工决定](#d-044-2026-12-05-b-维护状态服务并由-c-接入管理员路由)。正式路由的后续结果见[首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md)。
 
 ## 五条取舍的证据补记
 
@@ -289,7 +289,7 @@ B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口�
 - **方案** 方案 A 由 C 维护管理员页面、路由和校验，由 B 维护共享状态服务。方案 B 由 B 同时实现正式管理入口。
 - **判断** 接受小组确认的方案 A。依据 FR-08 至 FR-11 和 PC-10，C 可沿用管理员鉴权，审批、驳回和取消都走 B 的统一状态与占用规则。
 - **结果** C 的三个正式管理操作分别调用对应的 B 服务。成功或遇到状态冲突后，页面按当前筛选刷新。
-- **验证** 管理员审批与学生本人取消并发时，一方返回 `200`，另一方返回 `409 BOOKING_STATE_CONFLICT`，数据库终态与胜方一致。[分工原始决定](./decision.md) · [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10)
+- **验证** 管理员审批与学生本人取消并发时，一方返回 `200`，另一方返回 `409 BOOKING_STATE_CONFLICT`，数据库终态与胜方一致。[分工原始决定](#d-044-2026-12-05-b-维护状态服务并由-c-接入管理员路由) · [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10)
 
 ## D-033 2026-12-07 C 接受关闭与预约共用写锁并保留历史
 
@@ -381,8 +381,29 @@ B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口�
 
 ## D-044 2026-12-05 B 维护状态服务并由 C 接入管理员路由
 
-- **触发** B 开始复核 2.1、2.2 和 2.5，并确认它们与 C 的故事 2.6 的责任边界。
-- **建议** Codex 推荐方案 A，由 B 维护共享状态服务、C 接入正式管理员入口。备选方案由 B 同时持有正式管理路由，需要重划页面、鉴权和蓝图职责。
-- **判断** B 在会话中明确批准方案 A。学生取消和管理员操作共享预约状态和写事务。管理端沿用 C 的会话和角色检查，合法请求调用 B 的命令一次。依据 FR-04、FR-05、FR-08 至 FR-11、NFR-01、NFR-02 与 AD-2 至 AD-6。
-- **结果** 保留 2.5 和 2.6 的边界，补管理员取消后重约及重放旧取消的回归，原始取舍保存在 B 的决策文件。
-- **验证** 当时 25 项测试通过，旧 ID 重放返回 409 且新预约保持占用。[B 的原始决策](decision.md) · [人机确认原文](./_bmad-output/implementation-artifacts/ai-evidence.md#b-成员的方案取舍与复验) · [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
+- **记录日期** 2026-12-05
+- **状态** B 成员已确认方案 A
+- **触发** 开始复核故事 2.1、2.2、2.5 前，确认它们与故事 2.6 的责任边界。[史诗与故事](https://github.com/lanjiang2121/lab-equipment-booking/blob/main/_bmad-output/planning-artifacts/epics.md#epic-2-预约与审批)
+
+**智能体建议** Codex 推荐方案 A，将业务状态和事务保留在已合入的共享服务，由 C 接入正式管理员页面与路由。[B 的方案确认](_bmad-output/implementation-artifacts/ai-evidence.md#b-成员的方案取舍与复验)
+
+| 备选 | 取舍 |
+| --- | --- |
+| A · B 维护共享服务，C 接入管理员入口 | 2.1、2.2 的学生写接口由 B 持有。2.5 的通过、驳回和管理员取消命令由 B 持有。C 在 2.6 负责管理路由、鉴权、请求格式与页面，合法请求调用对应的 B 命令一次。 |
+| B · B 同时实现正式管理员入口 | B 可直接交付管理操作的 HTTP 流程，同时需要调整 2.6 归属，与 C 重新划分管理员蓝图、登录和页面的集成职责。 |
+
+**成员决定与依据** 采用 A。先复用已合入的 B 实现。学生取消和管理员审批都要以同一笔预约的当前状态为准，并在同一套 SQLite 写事务规则下争用。通过审批会保留占用，取消和驳回会释放占用。由 C 接入正式管理入口可以沿用 C 的角色校验和页面，B 负责状态、占用与事务。对应 FR-04、FR-05、FR-08 至 FR-11、NFR-01、NFR-02，以及 AD-2 至 AD-6。[架构主干](_bmad-output/planning-artifacts/architecture/booking/ARCHITECTURE-SPINE.md)
+
+**交付与验证**
+
+| 故事 | B 现有入口 | 核对方法 |
+| --- | --- | --- |
+| 2.1 提交并占用 | `POST /api/bookings` → `create_booking` | 核对 `201 PENDING` 及归属。同一时段并发一笔成功，另一笔返回 `409 SLOT_OCCUPIED`；不同器材的同一时间可分别预约。 |
+| 2.2 学生取消 | `POST /api/bookings/<booking_id>/cancel` → `cancel_student_booking` | 本人待审批可取消，他人及已通过状态分别拒绝。取消后由另一人重约，再重放旧请求，核对新预约继续占用。 |
+| 2.5 管理员共享服务 | `approve_booking`、`reject_booking`、`cancel_admin_booking` | 核对通过后的占用、驳回后的释放、管理员取消的起止边界，以及管理员取消后重约和旧请求重放。 |
+
+**B 当轮验证** 本轮运行 `python -m unittest discover -s tests -v`，25 项测试通过。新增用例确认管理员取消已通过预约后，另一位学生可以重约。对旧 ID 重发管理员取消请求返回 `409 BOOKING_STATE_CONFLICT`，新预约仍有效。B 的测试覆盖实际学生写路由和测试管理员路由。C 和 D 使用正式入口联调时，把服务端时钟固定在时段开始前，对同一笔待审批预约同时发起管理员通过和学生本人取消，两种先获锁的顺序均应出现一个 `200` 和一个 `409 BOOKING_STATE_CONFLICT`。审批先提交时终态为 `APPROVED`，有效占用为 1。取消先提交时终态为 `CANCELLED`，有效占用为 0。B 记录这条决策时，正式入口的联调结果待复核。[模块测试](tests/test_booking.py) · [四模块接口约定](_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md)
+
+**后续正式入口验证** 管理员审批和学生取消争用同一预约时，整站测试覆盖两种先获锁的顺序。一方返回 200，另一方返回 409，数据库终态和三端读回与胜方一致。[并发验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#3-nfr-02-状态一致性) · [B 的复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/10)
+
+[人机确认原文](_bmad-output/implementation-artifacts/ai-evidence.md#b-成员的方案取舍与复验) · [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
