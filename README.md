@@ -26,6 +26,12 @@ A 在交付阶段汇集四位成员的规划与实施文件，整理 README 的�
 
 A 在拆故事时逐条对照已有 B 模块、架构主干和接口契约。就绪检查将 B 的四项已合入能力和 24 项模块测试记入基线，正式登录与四模块联调留给后续真实验证。[史诗与故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划与就绪检查](_bmad-output/planning-artifacts/sprint-plan.md) · [四位成员的决策索引](decision-log.md#四位成员的决策索引)
 
+### 小组线下会议
+
+2026 年 12 月 4 日，小组线下会议现场。器材借用的现场模拟于 12 月 12 日进行，结果见[产品简报](_bmad-output/planning-artifacts/briefs/brief-BMAD-2026-12-03/brief.md#场景走查与真实核实)。
+
+![2026 年 12 月 4 日小组线下会议](_bmad-output/implementation-artifacts/team-meeting-2026-12-04.jpg)
+
 ## 首次联调目标
 
 管理员开放时段，成员查看并预约，在「我的预约」看到记录，取消后另一位成员可以预约该时段。
