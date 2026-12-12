@@ -6,12 +6,23 @@
 
 | 编号 | 成员 | 主要职责 | 交付记录 |
 | --- | --- | --- | --- |
-| A | 江永岚（组长） | 统筹需求范围、冲刺进度、跨模块联调与最终交付。实现器材列表、可约时段查询与预约页面（1.4、1.7、2.3），组织实验 B。 | [PR #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) · [交付 PR #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14) |
-| B | 张建鑫 | 维护共享预约服务与事务，实现提交、学生取消及供管理端调用的审批服务（1.1、2.1、2.2、2.5）。汇总架构与接口约定，复核联调。 | [PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [PR #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
+| A | 江永岚（组长） | 发起项目并统筹四人分工。主责产品简报、PRD 定稿、史诗与故事拆分、就绪检查和冲刺规划。实现器材列表、可约时段查询与预约页面（1.4、1.7、2.3），组织实验 B、交叉复验与最终交付。 | [启动 Issue #1](https://github.com/lanjiang2121/lab-equipment-booking/issues/1) · [简报 #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) · [PRD #3](https://github.com/lanjiang2121/lab-equipment-booking/pull/3) · [史诗与冲刺 #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5) · [实现 #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) · [交付 #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14) |
+| B | 张建鑫 | 维护共享预约服务与事务，实现提交、学生取消及供管理端调用的审批服务（1.1、2.1、2.2、2.5）。汇总架构与接口约定，复核联调。 | [架构与实现 #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [联调交接 #6](https://github.com/lanjiang2121/lab-equipment-booking/pull/6) · [状态服务复验 #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [联调修复 #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C | 李绍光 | 维护 Flask 应用入口、样例库初始化及登录会话（1.2、1.3）。实现管理员器材与时段管理、预约安排、审批／驳回／取消入口和关闭时段（1.5、1.6、2.4、2.6、2.7）。 | [PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [PR #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [PR #11](https://github.com/lanjiang2121/lab-equipment-booking/pull/11) |
 | D | 陈晋松 | 实现「我的预约」和学生取消入口（3.1、3.2）。负责四模块整站验收、并发和权限补测（3.3–3.6），整理实验 A 对照记录。 | [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
 
-每位成员的关键取舍见[四位成员的决策索引](decision-log.md#四位成员的决策索引)。
+### 早期规划与交接
+
+| 记录 | 主责 | 产物与贡献 |
+| --- | --- | --- |
+| [Issue #1](https://github.com/lanjiang2121/lab-equipment-booking/issues/1) | A · 江永岚 | 建立组员分工草案，提出时段冲突、取消权限等讨论项，写明首次联调闭环。 |
+| [PR #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) | A · 江永岚 | 起草一页产品简报，界定目标用户、首版边界与本地验收。 |
+| [PR #3](https://github.com/lanjiang2121/lab-equipment-booking/pull/3) | A · 江永岚，B 参与评审 | 主导首版 PRD 定稿，协调确认时段边界和预约状态。根据 B 的评审补入旧取消重放、不同器材同时段和学生直访管理入口的验收。 |
+| [PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) | B · 张建鑫 | 汇总七条架构决策与接口约定，交付共享预约、取消、状态服务及事务测试。 |
+| [PR #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5) | A · 江永岚 | 基于定稿 PRD 和共享架构，将首版拆成「器材与时段」「预约与审批」「我的预约与集成验收」三个史诗、20 条故事。为每条故事明确主责、依赖与可测试断言，确定 14 个首次联调必需项。完成就绪检查并提交冲刺计划和初始状态。实验 B 后新增故事 2.8，最终共 21 条。 |
+| [PR #6](https://github.com/lanjiang2121/lab-equipment-booking/pull/6) | B · 张建鑫 | 在预约模块说明中补齐 A、C、D 接入所需的共享数据库、接口与 ID、事务边界、冲突码和联调步骤。 |
+
+A 在拆故事时逐条对照已有 B 模块、架构主干和接口契约。就绪检查将 B 的四项已合入能力和 24 项模块测试记入基线，正式登录与四模块联调留给后续真实验证。[史诗与故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划与就绪检查](_bmad-output/planning-artifacts/sprint-plan.md) · [四位成员的决策索引](decision-log.md#四位成员的决策索引)
 
 ## 首次联调目标
 
@@ -102,6 +113,8 @@ node --test tests/admin-actions.test.js
 | 实验 B 与 AI 证据 | [自拟变更 CR-B01](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [专项复验](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [工具、模型和会话证据](_bmad-output/implementation-artifacts/ai-evidence.md) · [Build 对话与评审原文](_bmad-output/implementation-artifacts/build-chat-evidence.md) |
 
 最终验收快照 [`6acf74ca`](https://github.com/lanjiang2121/lab-equipment-booking/commit/6acf74caee2e6f9953c1bb7137059f13a888a6b9) 的回归与启动结果见[提交前验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收)，B 的取舍与验证见[B 方复核记录](_bmad-output/implementation-artifacts/b-review-2026-12-11.md)。
+
+**需求抽查。** FR-05 → 架构 AD-3、AD-4 → 故事 2.1、3.5 → [同一时段并发测试](tests/test_acceptance_concurrency.py)。FR-11 → 架构 AD-2、AD-4 → 故事 2.2、3.4 → [取消后重约与旧请求重放测试](tests/test_acceptance_business_states.py)。两条均可从[逐场景验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#3-nfr-02-状态一致性)查到断言和结果。
 
 ## AI 使用声明与模型版本
 
