@@ -32,18 +32,35 @@
 
 ### PR #7 旧数据库兼容性修复
 
-1. **人工评审与会话输入。** A 用早期 SQLite 数据库复现了驳回失败。旧表的状态约束缺少 `REJECTED`，初始化显示成功，随后正式驳回接口返回 `500 INTERNAL_ERROR`。C 在项目对话中请 Codex 复核：「我的PR7根据A的评审修改了一下，你检查一下」。[A 的问题复现与 C 的回复](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731)
+1. **人工评审与会话输入。** A 用早期 SQLite 数据库复现了驳回失败。旧表的状态约束缺少 `REJECTED`，初始化显示成功，随后正式驳回接口返回 `500 INTERNAL_ERROR`。C 在项目对话中请 Codex 复核：「我的PR7根据A的评审修改了一下，你检查一下」。[A 的复现步骤](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#pullrequestreview-6234117591) · [C 的回复](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731)
 2. **AI 协助与 C 的取舍。** Codex 协助复核并提供修复补丁。C 采用在建库命令执行数据库结构脚本前检查旧表的方案。遇到不兼容的旧库，命令停止并提示另建演示库，保留原文件。C 在本地通过 `git am` 应用补丁，形成提交 `055c313`。[修复提交与代码差异](https://github.com/lanjiang2121/lab-equipment-booking/commit/055c313e65b9b989a8038f9860188cea4b986597)
-3. **测试与人工复审。** 回归测试覆盖 `init-db` 和 `init-db --demo`，检查不兼容旧库在退出前后字节完全一致，并用新库验证驳回成功。C 在 PR 中报告本地 39 项测试通过，A 复审通过。B 随后复现了大写表名仍会漏检的边界，并在独立 PR 补修。[C 的测试反馈](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) · [A 的复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [B 的后续复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)
+3. **测试与人工复审。** 回归测试覆盖 `init-db` 和 `init-db --demo`，检查不兼容旧库在退出前后字节完全一致，并用新库验证驳回成功。C 在 PR 中报告本地 39 项测试通过，A 复审通过。B 随后复现了大写表名仍会漏检的边界，并在独立 PR 补修。[C 的测试反馈](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#issuecomment-7546607731) · [A 的复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/7#pullrequestreview-6264023150) · [B 的后续复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/15)
+
+C 在项目会话中贴出的终端回显节选如下。第一行记录补丁应用，第二行确认本地分支已指向修复提交。远端复审和合并状态可在 [PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) 核对。
+
+```text
+Applying: fix: reject legacy booking status schema before initialization
+055c313 (HEAD -> codex/c-app-bootstrap) fix: reject legacy booking status schema before initialization
+```
 
 ### C 的故事与联调记录
 
 | 故事 | 实现与复核 | 证据 |
 | --- | --- | --- |
 | 1.2、1.3 应用启动与登录 | 四个模块共用 Flask 应用入口、SQLite 数据库和登录会话。用真实请求验证角色跳转、学生登录后预约和退出后访问受保护接口被拒绝。 | [PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [1.2 规格](spec-1-2-app-bootstrap.md) · [1.3 规格](spec-1-3-session-auth.md) |
-| 1.5、1.6 器材登记与开放时段 | 在写事务内检查同一器材的时段重叠，允许首尾相接。联调核对管理员开放后学生可预约，管理安排能读到同一时段的占用。 | [PR #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [1.6 规格](spec-1-6-admin-slots.md) |
-| 2.4、2.6 预约安排与管理操作 | 页面和 API 共用查询，通过、驳回和取消接入 B 的共享状态服务。D 对照「我的预约」验证两端预约 ID、状态和历史记录一致。 | [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [D 的联调记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/10#issuecomment-7580602891) |
+| 1.5、1.6 器材登记与开放时段 | 在写事务内检查同一器材的时段重叠，允许首尾相接。联调核对管理员开放后学生可预约，管理安排能读到同一时段的占用。 | [PR #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [1.5 规格](spec-1-5-admin-equipment.md) · [1.6 规格](spec-1-6-admin-slots.md) |
+| 2.4、2.6 预约安排与管理操作 | 页面和 API 共用查询，通过、驳回和取消接入 B 的共享状态服务。D 对照「我的预约」验证两端预约 ID、状态和历史记录一致。 | [PR #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [2.4 规格](spec-2-4-admin-booking-schedule.md) · [2.6 规格](spec-2-6-admin-booking-actions.md) · [D 的联调记录](https://github.com/lanjiang2121/lab-equipment-booking/pull/10#issuecomment-7580602891) |
 | 2.7 关闭时段 | 关闭与预约共用写事务机制。D 分别验证关闭先取得写锁和预约先取得写锁，逐项核对响应码、时段状态和有效预约数量。 | [2.7 规格](spec-2-7-admin-close-slots.md) · [D 的并发验收](https://github.com/lanjiang2121/lab-equipment-booking/pull/11#issuecomment-7581141888) |
+
+### C 的跨模块评审与决策
+
+[PR #18](https://github.com/lanjiang2121/lab-equipment-booking/pull/18) 将 C 的 12 条决策写入[决策日志](../../decision-log.md#d-026-2026-12-04-c-采用统一的应用入口和数据库)（D-026～D-037）。以下三项可对照原始评审复查。
+
+- **器材查询入口（D-035）。** C 在项目会话中提出「#9需要更新什么，你更新一下」。[A 对 #9 的评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/9#pullrequestreview-6234118048)指出合并时需要保留两个模块的路由和共用查询。C 在 [#12 首轮评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/12#pullrequestreview-6235570552)要求将查询入口移到正式管理页。修订后，双方核对了同一时段 ID，确认关闭后学生列表移除该时段，旧请求返回 `409 SLOT_CLOSED`。[C 复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/12#pullrequestreview-6274189034) · [A 复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/9#pullrequestreview-6276713910)
+- **预约历史（D-036）。** [C 对 #13 的复核](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6292058918)按预约 ID 比对管理端和「我的预约」。驳回与取消分别保留历史，学生越权访问返回 `403`，原预约状态和占用均保持不变。
+- **实验 B（D-037）。** [C 对 #14 的专项评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/14#pullrequestreview-6293821705)确认快捷入口按当前器材和待审批状态筛选，原入口保留。登记或开放时段请求尚未返回时，管理员仍可点击快捷链接离开页面，可能错过操作反馈。[提交前验收](acceptance-record-v1.md#8-提交前验收)将这一点列为后续改进。
+
+**2026-12-12 复验。** 在 [`3ac9cfb`](https://github.com/lanjiang2121/lab-equipment-booking/commit/3ac9cfbfd080d09251cf37ce5f8388c9f04874b2) 的应用和测试文件上，使用 Python 3.13.17 执行 `python -B -m unittest discover -s tests -q`，122 项通过。使用 Node.js 24.22.2 执行 `node --test tests/admin-actions.test.js`，3 项通过。本轮未复跑浏览器用例，浏览器结果见上方提交前验收记录。
 
 ## D 的关键会话与交付证据
 
