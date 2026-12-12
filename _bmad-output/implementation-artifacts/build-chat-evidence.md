@@ -89,6 +89,18 @@ Codex 的 1.4 初版将链接加在临时落地页。C 联调发现管理员通�
 
 改动与验证见 [D-035](../../decision-log.md#d-035-2026-12-10-c-对器材查询联调先要求修改后接受)和[PR #12 合并差异](https://github.com/lanjiang2121/lab-equipment-booking/pull/12/files)。
 
+## 规划阶段的两次人工介入
+
+**A 核定规划稿和联调口径。** 下方为拆分史诗与故事会话的相关人机发言。A 确认本轮 3 个史诗、20 条故事和分工，要求按实际验证状态记录。
+
+> **A**：C。我确认这 3 个史诗、20 个故事和当前分工。请将核对稿写入 BMAD-sprint 工作区的 epics.md，保留首次联调标记、依赖和验收断言。B 已有的模块测试按实际记录，四模块联调继续标为待验证。
+>
+> **Codex**：我会把已确认的 3 个史诗、20 个故事写入 BMAD-sprint 的规划文档，并核对负责人、依赖、验收断言和 14 个首次联调标记。B 的模块测试与四模块联调会保留各自的状态。
+
+A 随后要求逐条对照实际架构，再把修订提交 GitHub。[规划 PR #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5)
+
+**B 要求改动 AI 辅助起草的 PRD。** B 对草稿提交正式的修改请求，说明旧取消重放、直访管理入口及不同器材同时预约三个缺口。原评审明确标注当轮尚未运行应用。A 在定稿补入 AC-11.3、NFR-01 服务端权限断言及 AC-05.3，后续测试覆盖这些路径。[B 的评审原文](https://github.com/lanjiang2121/lab-equipment-booking/pull/3#pullrequestreview-6184932984) · [PRD 定稿差异](https://github.com/lanjiang2121/lab-equipment-booking/commit/4c121eda44279c5167fdfac00a3260e85705daf1) · [首版验收](acceptance-record-v1.md)
+
 ## 其他成员的来源索引
 
 - [B 对共享状态服务与正式路由分工的确认](ai-evidence.md#b-成员的方案取舍与复验)，以及 [B 的备选、依据与复验](../../decision.md)。
