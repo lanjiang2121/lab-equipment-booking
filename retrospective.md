@@ -9,7 +9,7 @@
 | 故事数量与状态 | 3 个史诗、21 个故事，提交前验收后均标为 `done`。 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
 | 架构与实现约束 | 7 条架构决策，10 条可检查的实现规则。 | [架构](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [规约](_bmad-output/project-context.md) |
 | 需求覆盖 | 12 项功能需求和 2 项非功能需求。权限和状态一致性都有整站用例。 | [PRD](_bmad-output/planning-artifacts/prds/prd-BMAD-2026-12-03/prd.md) · [验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) |
-| 人机判断 | 历史基线收录 24 条，作者标注其中 19 条涉及否决或实质修改。另有 D-025 自拟实验记录。 | [决策日志](decision-log.md) |
+| 人机判断 | 当前收录四位成员的 44 条记录。D 记录 27 条，其中成员自标 22 条涉及否决或实质修改。A 的 Build 补记区分了人工约束与智能体自查。 | [决策日志](decision-log.md) |
 | 提交前回归 | 122 项常规测试（101 个子测试）、9 项浏览器测试（5 个子测试）和 3 项 Node.js 测试通过。干净快照也通过样例库初始化、登录及权限验证。 | [提交前验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收) |
 
 ## 实验 A · 规划深度对照

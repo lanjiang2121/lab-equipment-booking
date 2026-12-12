@@ -99,7 +99,7 @@ node --test tests/admin-actions.test.js
 | 设计与规约 | [架构决策](_bmad-output/planning-artifacts/architecture/booking/architecture.md) · [接口约定](_bmad-output/planning-artifacts/architecture/booking/INTERFACE-CONTRACT.md) · [项目规约](_bmad-output/project-context.md) |
 | 敏捷过程 | [史诗和故事](_bmad-output/planning-artifacts/epics.md) · [冲刺计划](_bmad-output/planning-artifacts/sprint-plan.md) · [冲刺状态](_bmad-output/implementation-artifacts/sprint-status.yaml) |
 | 证据与回顾 | [人机决策日志](decision-log.md) · [NFR 验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md) · [项目回顾](retrospective.md) |
-| 实验 B 与 AI 证据 | [自拟变更 CR-B01](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [专项复验](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [模型与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md) |
+| 实验 B 与 AI 证据 | [自拟变更 CR-B01](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [专项复验](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [工具、模型和会话证据](_bmad-output/implementation-artifacts/ai-evidence.md) · [Build 对话与评审原文](_bmad-output/implementation-artifacts/build-chat-evidence.md) |
 
 最终验收快照 [`6acf74ca`](https://github.com/lanjiang2121/lab-equipment-booking/commit/6acf74caee2e6f9953c1bb7137059f13a888a6b9) 的回归与启动结果见[提交前验收](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收)，B 的取舍与验证见[B 方复核记录](_bmad-output/implementation-artifacts/b-review-2026-12-11.md)。
 
@@ -108,7 +108,7 @@ node --test tests/admin-actions.test.js
 本仓库按 BMad Method 6.12.4 的流程产出规划与实施文档，AI 参与范围、模型版本和复核方式如下。
 
 - **工具链**：BMad Method 6.12.4，技能安装于 `.agents/skills`（`--tools codex`），产物统一写入 `_bmad-output/`。
-- **工具与模型版本**：本轮实验 B 使用 OpenAI Codex，会话配置为 `gpt-6.2-sol`。D 自报使用 SCNet 客户端和 SCNet-Max。B 已核实方案 A 确认和 12 月 11 日复核会话使用 OpenAI Codex，配置为 `gpt-6.2-sol`。C 的 Codex 使用与关键会话已记录，历史模型版本仍待核实。A、B 更早的会话模型也由各自核对。 [已核实记录与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md)
+- **工具与模型版本**：A 的启动、PRD、架构、拆故事、冲刺规划、故事 1.4、1.7、2.3 及实验 B 使用 OpenAI Codex，会话配置为 `gpt-6.2-sol`。D 自报使用 SCNet 客户端和 SCNet-Max。B 已核实方案 A 确认和 12 月 11 日复核会话使用 OpenAI Codex，配置为 `gpt-6.2-sol`。C 的 Codex 使用与关键会话已记录，精确历史模型版本待核实。B 更早的架构回合版本待核实。 [已核实记录与会话摘录](_bmad-output/implementation-artifacts/ai-evidence.md)
 - **AI 参与的环节**：故事拆分与验收条件起草、实现方案对比、测试用例生成、评审意见整理、验收记录初稿。
 - **人工把关**：状态机语义、错误码、页面文案与合并冲突由对应模块成员逐条复核；任何 AI 生成的用例必须在本机跑通、结果写入提交后才计入验收。
 - **可追溯的记录**：

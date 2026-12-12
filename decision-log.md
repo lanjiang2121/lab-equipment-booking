@@ -2,7 +2,7 @@
 
 记录小组在本仓库中参与的实际决策：智能体提了什么、我们怎么判断、依据哪条 FR/NFR/AD/PC、改动了哪些产物、事后是否被验证。
 
-共 40 条：D 记录 27 条（D-001～D-024、D-038～D-040），C 记录 12 条（D-026～D-037），组长记录实验 B 1 条（D-025）。D 的 27 条中**否决或实质修改智能体输出 22 条**（D-003、D-004、D-005、D-006、D-007、D-008、D-009、D-010、D-012、D-013、D-016、D-017、D-018、D-019、D-020、D-021、D-022、D-023、D-024、D-038、D-039、D-040）。
+共 44 条。A 相关 4 条（D-025、D-041～D-043），B 1 条（D-044），C 12 条（D-026～D-037），D 27 条（D-001～D-024、D-038～D-040）。D 的 27 条中**否决或实质修改智能体输出 22 条**（D-003、D-004、D-005、D-006、D-007、D-008、D-009、D-010、D-012、D-013、D-016、D-017、D-018、D-019、D-020、D-021、D-022、D-023、D-024、D-038、D-039、D-040）。
 
 > 说明：`验证` 一栏只写已经跑过的证据（测试、提交、文件），未发生或未完成的写明「待验证」，不以计划代替结果。
 
@@ -10,11 +10,11 @@
 
 ## 四位成员的决策索引
 
-按成员列出可定位的实际判断、实现取舍或评审结论。完整决策记录及原编号见下文。
+按成员列出可定位的实际判断、实现取舍或评审结论。完整决策记录及原编号见下文。A 的 Build 记录区分了成员在实施前给出的约束和智能体自查后的修订。C 对 A 初版的人工修改要求和复审见 [D-035](#d-035-2026-12-10-c-对器材查询联调先要求修改后接受)。[Build 对话与评审原文](_bmad-output/implementation-artifacts/build-chat-evidence.md)
 
 | 成员 | 决策与依据 | 落地及复验 |
 | --- | --- | --- |
-| A · 江永岚（组长） | 老师未下发本组具体变更时，授权采用自拟变更开展实验 B。D-025 记录了 Codex 拟定并实施的具体取舍：保留原入口，复用已有器材与待审批筛选，暂缓工作台和提醒。 | [变更提案](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [故事 2.8 的前后对照](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) |
+| A · 江永岚（组长） | 老师未下发本组具体变更时，授权采用自拟变更开展实验 B。D-025 记录了 Codex 拟定并实施的具体取舍：保留原入口，复用已有器材与待审批筛选，暂缓工作台和提醒。 | [变更提案](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [故事 2.8 的前后对照](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) · [A 的 Build 摘录](_bmad-output/implementation-artifacts/build-chat-evidence.md#故事-14查询器材列表) |
 | B · 张建鑫 | 选定方案 A，由 B 维护预约状态服务，C 接入正式管理员入口，避免页面和服务分别维护同一套状态及占用规则。 | [B 的原始决策](decision.md) · [分工与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) |
 | C · 李绍光 | 在应用初始化路径识别不兼容的早期数据库。如果旧表缺少 `REJECTED` 等必需状态，停止初始化并保留原库。 | [C 的应用初始化 PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [旧库回归](tests/test_app_bootstrap.py) · [B 后续补测大写表名](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | D · 陈晋松 | 将「已结束」的判定从 `starts_at` 改为 `ends_at`，并保留预约的原状态（D-004）。到达实际结束时刻才追加标记，历史仍能区分审批、取消和驳回。 | [「我的预约」PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [结束时刻与历史回归](tests/test_me_bookings.py) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
@@ -313,7 +313,7 @@ B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口�
 - **方案** 将链接移到正式管理页，合并时同时保留管理员、器材两个蓝图，并让两端共用 `list_equipment`。
 - **判断** C 首轮提交 `Request changes`。依据故事 1.4 的验收条件，管理员必须能在实际进入的页面打开器材查询。修复后，C 提交 `Approve`。相关入口缺口也见 D-018。
 - **结果** 正式 `/admin` 提供「查询器材」入口，管理端和学生端读取同一器材与时段标识。
-- **验证** C 验证了登记、开放、学生查询及关闭后的刷新。旧时段提交返回 `409 SLOT_CLOSED`。C 本地复跑 77 项 Python 测试和 3 项管理页 JavaScript 测试，全部通过。[C 的两轮评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/12)
+- **验证** C 验证了登记、开放、学生查询及关闭后的刷新。旧时段提交返回 `409 SLOT_CLOSED`。C 本地复跑 77 项 Python 测试和 3 项管理页 JavaScript 测试，全部通过。[修改要求原文](https://github.com/lanjiang2121/lab-equipment-booking/pull/12#pullrequestreview-6235570552) · [复审原文](https://github.com/lanjiang2121/lab-equipment-booking/pull/12#pullrequestreview-6274189034)
 
 ## D-036 2026-12-11 C 接受管理员安排与我的预约的联调结果
 
@@ -354,3 +354,35 @@ B 确认由 B 维护预约服务和共享事务，C 接入正式管理员入口�
 - **判断** 不采纳。X 的 3.6 按四类验收要求分组，例数不是质量指标；并入会让实验 A 的两组数据失去独立性，也混淆“同一标准评审”的口径。差异只记入回顾，作为“缺少故事卡约束时用例会自行扩张”的证据；要提升覆盖率另立故事。
 - **结果** X 的 3.6 用例未改，Y 文件保持未跟踪的实验产物。
 - **验证** `git diff -- tests/test_acceptance_permissions.py` 为空；[回顾](retrospective.md)的“实验 A”一节已记录 19 对 4 的差异。
+
+## D-041 2026-12-04 故事 1.4 复用真实登录验证器材查询
+
+- **触发** A 在 Build 会话第 1 轮要求同步主分支并实施 1.4。主分支已有预约服务，C 的建库和登录当时在独立提交上。
+- **建议** Codex 提议沿用现有 Flask 契约和 C 的实际登录流程，在 HTML 和 JSON 中共用器材查询。首轮测试后，独立评审指出 README 仍把查询页写成占位页，原排序测试也会被 SQLite 的默认遍历顺序掩盖。
+- **判断** A 指定以同步后的代码开展实施。Codex 在此次实施中采用 C 的依赖和共用查询，随后按智能体评审修正说明和测试。共用数据与会话对应 FR-01、FR-03、NFR-01、AD-1 和 AD-5。
+- **结果** 登录后的学生与管理员读到同一器材列表，以 ID 顺序展示。发布前同步启动说明，覆盖异常角色、登记后刷新和错误响应。
+- **验证** Build 会话记录复跑 42 项通过，代码见 [d759e5f](https://github.com/lanjiang2121/lab-equipment-booking/commit/d759e5f)。C 随后在正式管理端联调提出入口修正，记录于 D-035。[会话摘录](_bmad-output/implementation-artifacts/build-chat-evidence.md#故事-14查询器材列表)
+
+## D-042 2026-12-05 故事 1.7 保留 A 基线并共用可约判定
+
+- **触发** A 在 Build 会话第 2 轮交接 C 的 1.5、1.6，要求保留现有 1.4 提交。涉及合并、重放或共享契约差异时，先说明影响并等 A 确认。
+- **建议** Codex 预检发现直接合入 C 会导致路由注册、测试和 README 冲突，现有结构与契约已能实现查询。建议先在当前分支以样例库验收，并标明正式入口待联调。AI 评审随后建议缩小过期候选范围并补事务和序列化边界。
+- **判断** A 明确要求页面与 API 在同一读快照内采样一次 UTC 时间，调用 B 的判定，提交业务留给 2.3。Codex 依据该约束保留基线并落实评审修订。对应 FR-03、FR-11、NFR-02、AD-2 和 AD-7。
+- **结果** 列表排除关闭、已开始及有效占用的时段，取消或驳回后仍满足条件的时段可再次显示。事务结束后再渲染或序列化。
+- **验证** Build 回合记录 1.7 六项、1.4 五项及全套 48 项通过。同一测试模拟另一连接提交，当前读快照保持一致，下一次查询看到新占用。见 [29b95d1](https://github.com/lanjiang2121/lab-equipment-booking/commit/29b95d1) 和 [C 的正式联调复审](https://github.com/lanjiang2121/lab-equipment-booking/pull/12#pullrequestreview-6274189034)。[会话摘录](_bmad-output/implementation-artifacts/build-chat-evidence.md#故事-17查询当前可约时段)
+
+## D-043 2026-12-05 故事 2.3 冲突后刷新并由学生重选
+
+- **触发** A 在 Build 会话第 3 轮交接 B 的预约接口。页面需要处理学生打开后，时段被另一个请求占用、关闭或到达开始时刻的情况。
+- **建议** Codex 提议复用详情页和既有接口。其独立评审发现刷新失败时缺少原页重试入口，初版读取大整数时段 ID 依赖新版浏览器的解析特性。
+- **判断** A 明确要求 409 后保留当前器材并要求学生重选，提交成功以 B 的响应为准。Codex 按该边界实现，随后按智能体评审加入刷新重试和精确 ID 处理。依据 FR-03 至 FR-05、NFR-02、AD-5 和 AD-6。
+- **结果** 页面等待提交时禁用按钮。收到 201 后展示待审批，收到不同业务 409 后提示原因并刷新可约列表，等待学生重新选择。
+- **验证** Build 当轮 5 项 Chrome 测试和 48 项 Python 测试通过。B 后来在 PR #12 复核三类冲突、精确 ID 与 CSRF，并链接 D 的「我的预约」浏览器联调。见 [91ef4e3](https://github.com/lanjiang2121/lab-equipment-booking/commit/91ef4e3) 和 [B 的复验](https://github.com/lanjiang2121/lab-equipment-booking/pull/12#pullrequestreview-6293476401)。[会话摘录](_bmad-output/implementation-artifacts/build-chat-evidence.md#故事-23从器材页面提交预约)
+
+## D-044 2026-12-05 B 维护状态服务并由 C 接入管理员路由
+
+- **触发** B 开始复核 2.1、2.2 和 2.5，并确认它们与 C 的故事 2.6 的责任边界。
+- **建议** Codex 推荐方案 A，由 B 维护共享状态服务、C 接入正式管理员入口。备选方案由 B 同时持有正式管理路由，需要重划页面、鉴权和蓝图职责。
+- **判断** B 在会话中明确批准方案 A。学生取消和管理员操作共享预约状态和写事务。管理端沿用 C 的会话和角色检查，合法请求调用 B 的命令一次。依据 FR-04、FR-05、FR-08 至 FR-11、NFR-01、NFR-02 与 AD-2 至 AD-6。
+- **结果** 保留 2.5 和 2.6 的边界，补管理员取消后重约及重放旧取消的回归，原始取舍保存在 B 的决策文件。
+- **验证** 当时 25 项测试通过，旧 ID 重放返回 409 且新预约保持占用。[B 的原始决策](decision.md) · [人机确认原文](./_bmad-output/implementation-artifacts/ai-evidence.md#b-成员的方案取舍与复验) · [PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8)
