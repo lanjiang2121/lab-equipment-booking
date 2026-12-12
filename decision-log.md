@@ -8,6 +8,17 @@
 
 ---
 
+## 四位成员的决策索引
+
+按成员列出可定位的实际判断、实现取舍或评审结论。完整决策记录及原编号见下文。
+
+| 成员 | 决策与依据 | 落地及复验 |
+| --- | --- | --- |
+| A · 江永岚（组长） | 老师未下发本组具体变更时，授权采用自拟变更开展实验 B。D-025 记录了 Codex 拟定并实施的具体取舍：保留原入口，复用已有器材与待审批筛选，暂缓工作台和提醒。 | [变更提案](_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md) · [故事 2.8 的前后对照](_bmad-output/implementation-artifacts/spec-2-8-pending-booking-shortcut.md) |
+| B · 张建鑫 | 选定方案 A，由 B 维护预约状态服务，C 接入正式管理员入口，避免页面和服务分别维护同一套状态及占用规则。 | [B 的原始决策](decision.md) · [分工与回归 PR #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) |
+| C · 李绍光 | 在应用初始化路径识别不兼容的早期数据库。如果旧表缺少 `REJECTED` 等必需状态，停止初始化并保留原库。 | [C 的应用初始化 PR #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [旧库回归](tests/test_app_bootstrap.py) · [B 后续补测大写表名](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
+| D · 陈晋松 | 将「已结束」的判定从 `starts_at` 改为 `ends_at`，并保留预约的原状态（D-004）。到达实际结束时刻才追加标记，历史仍能区分审批、取消和驳回。 | [「我的预约」PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [结束时刻与历史回归](tests/test_me_bookings.py) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
+
 ## D-001 2026-12-04 BMAD 版本取仓库 README 口径
 
 - **触发**：安装 BMAD 时，讲义封面写 6.12.1，仓库 README 写 6.12.4。
