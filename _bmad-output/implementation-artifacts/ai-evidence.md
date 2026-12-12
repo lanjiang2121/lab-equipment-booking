@@ -91,7 +91,7 @@ D 的 6 个故事（3.1–3.6）与整站验收均由 **SCNet 客户端内置智
 
 | 阶段 | AI 介入与人工判断 | 复查入口 |
 | --- | --- | --- |
-| 分析与范围 | AI 将组长指定的学生和老师角色写入简报，并提出核实实际器材与借用方式。组长提供共享单反作为样例。组长随后转述当事人按示例完成现场模拟，反馈流程可行。简报记载了反馈来源，同时保留日常借用细节的待核实状态。 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [场景与来源](../planning-artifacts/briefs/brief-BMAD-2026-12-03/brief.md#场景走查与真实核实) |
+| 分析与范围 | AI 将组长指定的学生和老师角色写入简报，并提出核实实际器材与借用方式。组长提供共享单反作为样例。据组长转述，2026 年 12 月 12 日，当事人使用与示例一致的单反相机完成现场模拟，反馈结果与示例一致并达到预期。简报记载了反馈来源，同时保留日常借用细节的待核实状态。 | [简报工作流记录](../planning-artifacts/briefs/brief-BMAD-2026-12-03/.memlog.md) · [场景与来源](../planning-artifacts/briefs/brief-BMAD-2026-12-03/brief.md#场景走查与真实核实) |
 | 需求评审 | PRD 草稿形成后，B 在评审中要求检查不同器材同时间并行、学生直访管理员操作及重放旧取消。定稿将这些边界落到可测试断言。 | [PR #3 原评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3#pullrequestreview-6184932984) · [定稿 PRD](../planning-artifacts/prds/prd-BMAD-2026-12-03/prd.md) |
 | 架构与并行开发 | 架构工作流记录了从各模块交接到共享契约的过程。B 汇总同一 Flask 应用、SQLite 写事务、有效占用和接口约定。故事用 FR、NFR、AD 和测试回连。 | [架构工作流记录](../planning-artifacts/architecture/booking/.memlog.md) · [架构备选与取舍](../planning-artifacts/architecture/booking/architecture.md#评审取舍) · [史诗与故事](../planning-artifacts/epics.md) |
 | 代码评审与联调 | 组长的 AI 辅助复审发现旧库兼容检查在 PR #10 的差异里被移除，恢复护栏及回归用例。D 在 PR #11 记录关闭与预约两种取锁顺序的实际验收。 | [PR #10 评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [PR #11 的 D 验收](https://github.com/lanjiang2121/lab-equipment-booking/pull/11#issuecomment-7581141888) · [旧库测试](../../tests/test_app_bootstrap.py) |
