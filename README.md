@@ -11,7 +11,7 @@
 | A | 江永岚（组长） | 发起项目并统筹分工，主责产品简报、PRD 定稿、史诗与故事拆分、就绪检查及冲刺规划，协调 A 模块与共享接口对齐。实现器材列表、可约时段查询与预约页面（1.4、1.7、2.3），补充模块与浏览器测试。交叉评审 C 管理端并复核旧库兼容，复跑 D 的整站验收。组织实验 B，分析变更影响、实现并验证故事 2.8。汇总四位成员的决策、AI 证据、验收与回顾，整理录屏入口和两版 README，负责最终交付。 | [启动 Issue #1](https://github.com/lanjiang2121/lab-equipment-booking/issues/1) · [简报 #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) · [PRD #3](https://github.com/lanjiang2121/lab-equipment-booking/pull/3) · [史诗与冲刺 #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5) · [实现 #12](https://github.com/lanjiang2121/lab-equipment-booking/pull/12) · [C 模块复核 #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10#pullrequestreview-6276850853) · [整站复验 #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13#pullrequestreview-6278942984) · [实验 B 与交付 #14](https://github.com/lanjiang2121/lab-equipment-booking/pull/14) |
 | B | 张建鑫 | 维护共享预约服务与事务，实现提交、学生取消及供管理端调用的审批服务（1.1、2.1、2.2、2.5）。汇总架构与接口约定，复核联调。 | [架构与实现 #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [联调交接 #6](https://github.com/lanjiang2121/lab-equipment-booking/pull/6) · [状态服务复验 #8](https://github.com/lanjiang2121/lab-equipment-booking/pull/8) · [联调修复 #15](https://github.com/lanjiang2121/lab-equipment-booking/pull/15) |
 | C | 李绍光 | 负责 Flask 应用入口、数据库初始化、样例数据及登录会话管理（1.2、1.3）。实现管理员器材登记、时段开放与关闭、预约安排查询及审批、驳回和取消功能（1.5、1.6、2.4、2.6、2.7）。负责关闭时段与学生预约的并发控制及旧数据库兼容性修复。参与跨模块接口联调、代码交叉评审及实验 B 专项复验，整理 12 条人机决策记录与 AI 使用证据，完成系统回归复验。 | [应用与登录 #7](https://github.com/lanjiang2121/lab-equipment-booking/pull/7) · [器材与时段 #9](https://github.com/lanjiang2121/lab-equipment-booking/pull/9) · [预约管理 #10](https://github.com/lanjiang2121/lab-equipment-booking/pull/10) · [并发控制 #11](https://github.com/lanjiang2121/lab-equipment-booking/pull/11) · [12 条决策 #18](https://github.com/lanjiang2121/lab-equipment-booking/pull/18) · [联调与复验证据 #24](https://github.com/lanjiang2121/lab-equipment-booking/pull/24) · [C 的会话与联调记录](_bmad-output/implementation-artifacts/ai-evidence.md#c-的关键会话与交付证据) |
-| D | 陈晋松 | 实现「我的预约」和学生取消入口（3.1、3.2）。负责四模块整站验收、并发和权限补测（3.3–3.6），整理实验 A 对照记录。 | [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) |
+| D | 陈晋松 | 实现「我的预约」和学生取消入口（3.1、3.2）。负责四模块首次联调与整站业务状态、并发、权限验收（3.3–3.6），编写首版验收记录，执行实验 A 的规划深度对照并整理对照结果，维护 D 的故事规格与决策记录。 | [PR #13](https://github.com/lanjiang2121/lab-equipment-booking/pull/13) · [决策日志 27 条](decision-log.md#四位成员的决策索引) · [首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md#8-提交前验收) · [实验 A 回顾](retrospective.md#实验-a--规划深度对照) · [故事规格 3.3–3.6](_bmad-output/implementation-artifacts/spec-3-3-four-module-integration.md) · [AI 与模型证据](_bmad-output/implementation-artifacts/ai-evidence.md#d-的关键会话与交付证据) · [演示录屏 #20](https://github.com/lanjiang2121/lab-equipment-booking/pull/20) |
 
 ### 早期规划与交接
 
@@ -50,12 +50,24 @@ npx.cmd --yes bmad-method@6.12.4 install --yes --modules bmm --tools codex --com
 
 ## 我和 BMAD 智能体的交互过程
 
-以下记录组长江永岚在需求、规划、实现和交付中如何给智能体提供约束、确认输出并核对结果。
+以下先记录组长江永岚在需求、规划、实现和交付中如何给智能体提供约束、确认输出并核对结果，随后是成员陈晋松在 D 模块与整站验收中的交互过程。
+
+### A · 江永岚（组长）
 
 1. **启动与需求。** 先用 bmad-help 检查已有产物，再以产品简报进入快速 PRD。我提供学生和管理员两种角色、首版范围与验收重点。B 在评审中指出三项遗漏，我据此将旧取消请求重放、不同器材同时段预约、学生直接请求管理员入口补入验收条件。[简报 PR #2](https://github.com/lanjiang2121/lab-equipment-booking/pull/2) · [PRD 评审](https://github.com/lanjiang2121/lab-equipment-booking/pull/3#pullrequestreview-6184932984)
 2. **架构与拆分。** 把定稿 PRD、B 汇总的共用架构和接口约定交给拆故事与冲刺规划工作流。我确认 3 个史诗、20 条初始故事和 14 个首次联调必需项，请智能体保留主责、依赖和可测试断言，并明确区分 B 模块测试和四模块联调的进度。[架构 PR #4](https://github.com/lanjiang2121/lab-equipment-booking/pull/4) · [规划 PR #5](https://github.com/lanjiang2121/lab-equipment-booking/pull/5)
 3. **开发与人工评审。** 用 bmad-build 实现 A 的故事 1.4、1.7 和 2.3。我要求沿用共享接口，预约冲突时刷新时段并由学生重选。C 发现初版查询链接只在临时落地页，请求将它移到管理员实际进入的页面。修订后复查了管理员入口与关闭时段后的学生查询结果。[Build 对话和原始评审](_bmad-output/implementation-artifacts/build-chat-evidence.md) · [对应决策](decision-log.md#d-035-2026-12-10-c-对器材查询联调先要求修改后接受)
 4. **变更与验收。** 实验 B 使用小组自拟的 CR-B01。我先用 bmad-correct-course 核对影响，再实现和验证 2.8「查看当前器材的待审批预约」。D 完成实验 A 对照与整站验收，我汇总四位成员的产物。最终 21 条故事均完成。C 后续复验通过 122 项 Python 测试和 3 项管理页 JavaScript 测试。[项目回顾](retrospective.md) · [C 的复验](https://github.com/lanjiang2121/lab-equipment-booking/pull/24)
+
+### D · 陈晋松
+
+我负责「我的预约」与整站验收（3.1–3.6），全程使用 SCNet 客户端的 `SCNet-Max`。
+
+1. **规格先行。** 用 `bmad-build` 逐条故事生成 `spec-3-1`～`spec-3-6`，把接口字段、四态语义、验收断言和验证命令写进规格，再进 `bmad-dev-story` 实现；每个故事一个提交，规格随代码同提交。
+2. **逐条否决。** 智能体提出的 27 条决策里我否决或实质修改了 22 条。典型如：未登录跳转我坚持 302 而不是它给的 303；「已结束」判据从 `starts_at` 改为 `ends_at` 且只做派生不落库；3.6 的页面 403 用例初版命中了 CSS 里的 `2rem`，属假失败，改为只断言语义；首版验收不接受「本机跑通」，改为干净克隆按 README 真实启动并记录状态码与跳转。
+3. **评审闭环。** B 在 PR #13 要求补齐 3.5 的三端视图断言与整行快照，改动落在 `00ae1b4`。#13 已合并，智能体提议重开 PR，我否掉，改走只含测试文件的补丁提交，最终由组长以 `6acf74c` 录入交付分支，随 #14 进 main，两份 diff 逐行相同。
+4. **实验 A。** 用 `bmad-retrospective` 对照两个故事的规划深度：X 走完整 BMAD，Y 只口述需求且白名单只读 `app/` 与其它测试。五项指标差值全为零，唯一差异在成本维度——3.6 上 Y 自发写出 19 例（39 subtests），X 为 4 例（8 subtests）。
+5. **验证口径。** 常规回归 119 项 + 98 子断言、浏览器 3 项通过；含实验 A 对照文件时复跑为 125 项 + 100 子断言。细节见[首版验收记录](_bmad-output/implementation-artifacts/acceptance-record-v1.md)与[决策日志](decision-log.md#四位成员的决策索引)。
 
 ## 最终项目文件结构
 
